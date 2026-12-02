@@ -15,6 +15,30 @@
 ; as a terminal numbered list -- answered exactly like the provider list: type a number OR the full
 ; name, Enter; anything else -> dim "> incorrect option", re-prompt. Keeps the two-tone failure beep.
 failure_action_phase:
+%ifdef TLS13_PRODUCT_TLS13
+    ; A second failure to load the native cleanup phase reaches this existing
+    ; fatal UI with a formerly live session. Retire that capability and every
+    ; pending native item before offering retry/restart. Cold failures use
+    ; the same harmless retirement; neither branch may replay interrupted work.
+    cld
+    xor ax, ax
+    push ds
+    pop es
+    mov [tls_key_schedule_ready], al
+    mov di, tls_client_write_key
+    mov cx, (tls_server_record_seq + tls_server_record_seq_len - tls_client_write_key) / 2
+    rep stosw
+    mov [agent_loop_pending], ax
+    mov [save_pending], al
+    mov [tool_helper_pending], al
+    mov [chat_turn_failed], al
+    mov di, tool_fc_state
+    mov cx, reconnect_state_end - tool_fc_state
+    rep stosb
+    mov di, fc_capture_buf
+    mov cx, fc_capture_max / 2
+    rep stosw
+%endif
     call failure_action_phase_notify_failure
     ; dim "> "-prefixed system error line (message + net code), drawn once
     call .newline

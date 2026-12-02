@@ -15,6 +15,15 @@ tool_xfer_buf equ tool_xfer_gdt + 0x30
 tool_ext_exec_len equ 256
 
 tool_memory_phase:
+%ifdef TLS13_PRODUCT_TLS13
+    ; Tool results (including range errors and the executed routine's CF)
+    ; belong in the result buffer. Only a phase-load failure may reach the
+    ; resident chat loop with CF set.
+    call .dispatch
+    clc
+    ret
+.dispatch:
+%endif
     cld
     mov al, [tool_helper_pending]
     mov byte [tool_helper_pending], 0

@@ -580,6 +580,17 @@ This uses the existing reconnect-safe allocation and leaves the arena/context
 floor unchanged. The eighth call's output is sent with tools disabled to obtain
 a final answer. The visible stop/failure rules are described in [UI](ui.md).
 
+M tail-dispatches its queued O memory helper through the resident loader, so
+failure to load either phase returns to the same resident error path. That
+path reloads M once solely to discard the pending capture and show the response
+failure; it cannot dispatch the captured action or send another request.
+If the cleanup load also fails, F retires the pending native state and live
+application keys, IVs and record sequences before offering retry/restart.
+Completed memory operations are not undone. Ordinary tool errors, including
+the executed program's carry flag, remain structured results rather than
+phase-load failures. Hardware retry preserves the original BIOS keyboard
+chain when Seed's hook is already installed.
+
 Worked example (validated): asked to write and then read four bytes in the arena, the model calls
 `write_mem`, then `read_mem`, Seed executes both locally, sends `function_call_output` items, and
 the model answers from the returned bytes. The current memory tools intentionally cap

@@ -371,6 +371,38 @@ native-loop repair. The
 [ROL7 campaign record](optimization-campaign.md#opt-034--integrate-the-measured-application-rol7-specialization)
 binds the complete evidence. The runtime splash number is unchanged.
 
+Native phase-load recovery now stops continuation when M or O cannot load.
+It reloads M once only to discard the pending call and display the failure;
+if cleanup cannot load, the existing fatal UI retires native state and live
+application keys before retry/restart. Completed memory operations remain in
+place. Ordinary tool errors and the executed routine's carry flag retain
+structured results. Repeated hardware setup also preserves the original BIOS
+keyboard vector, fixing input freezing after Retry.
+
+The final runtime passes build/inspection/BASIC, 21 HTTP/2 gates, 19 standalone
+guards, both issuer fixtures and the existing arithmetic/trace matrices.
+New coverage includes 50 native phase-load/error/stop cases and six hook
+reinstallation scenarios with 18 ordinary key chains. Three read-only failure
+menu cases pass live invalid input, Retry, further input and warm Restart.
+Nine reviewed original-speed network cases complete 27 prompted turns across
+both 8088 entry floors, the conforming 286 floor and all seven ISA NICs.
+All 36 TLS windows pass, with a maximum of 11.233071 seconds; every
+owned connection, reuse and the full ten-minute quiet/reconnect intervals are
+accounted for. Each floor case completes one native write/execute/read with
+AX 42 and bytes `B8 2A 00 CB`.
+
+The 32 KiB native answer passes the documented timed visual review with correct values in words and exactly one write/execute/read. Its automatic detector miss is preserved; numeric-format compliance remains false.
+
+K remains byte-identical at 4,034 bytes. The repair stays within existing
+F/H/M/O slots, fixed resident callbacks, 293 runtime sectors, FAT 308/309 and
+the existing RAM floors. Both measured response payloads and all eight
+serialized 286 timing payloads remain byte-identical. The earlier live native
+repeats remain unattributed; this repair addresses the independently reproduced
+load-error continuation defect. The
+[repair campaign record](optimization-campaign.md#opt-036--stop-native-continuation-after-a-tool-phase-load-failure)
+binds current acceptance, preserved failed attempts and evidence. The runtime
+splash number is unchanged.
+
 ## Forward-looking ideas
 
 Not yet built. Completed untagged Build 12 items are no longer listed here;

@@ -95,7 +95,12 @@ never replayed.
 A failed response with no usable answer, or an unfinished tool call, returns
 to human input with the fast-typed dim status `> response failed; try again`.
 Seed discards the failed turn's pending tool capture so it cannot block the
-next prompt or execute later. An explicit user stop retains `> stopped`.
+next prompt or execute later. A failed native-tool code load follows the
+same visible response-failure path without automatically repeating the request
+or action. If the recovery code cannot load either, Seed clears the pending
+actions and live session keys, then offers the fatal retry/restart menu.
+Already completed memory operations are not undone. An explicit user stop
+retains `> stopped`.
 An interrupted tool capture that has not executed can use the human turn's
 remaining retry; executed tool output and agent-loop continuations cannot.
 Already displayed answer text is preserved after a transport failure; Seed

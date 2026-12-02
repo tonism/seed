@@ -86,6 +86,11 @@ class Gate:
         machine.w8(S["cursor_col"], 0)
         machine.w8(S["menu_idle_attr"], 7)
         machine.leaf(G.D.resolve_symbol(self.listing, "wait_ticks"), "fast-type-tick")
+        # This component gate owns T/M admission, not storage or O execution.
+        # M now tail-enters the resident loader for O; retain an explicit
+        # helper leaf here. The exact-image H2 tools/load-failure gates execute
+        # the real loader, every O sector and the actual memory operations.
+        machine.leaf(G.D.resolve_symbol(self.listing, "run_core_phase"), "native-helper-load")
         drawn = bytearray()
 
         def bios(emulator, interrupt, _data):
@@ -136,10 +141,12 @@ class Gate:
                 machine.w8(S["chat_turn_failed"], 255)
             machine.execute(self.phase(machine, b"M"))
             if cut == len(parts):
+                assert machine.calls.get("native-helper-load", 0) == 1
                 assert machine.u8(S["tool_helper_pending"]) == ord("r")
                 assert machine.u8(S["agent_loop_pending"]) == 1
                 assert machine.u8(S["tool_fc_state"]) == 2 and not drawn
             else:
+                assert not machine.calls.get("native-helper-load", 0)
                 self.assert_failed_turn(machine, drawn)
             self.rows.append(dict(case=f"tool-cut-{cut}", states=states,
                                   dispatch=cut == len(parts), message=drawn.decode()))

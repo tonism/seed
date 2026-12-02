@@ -16,11 +16,12 @@ cannot pass.  Success and failure cases must balance every acquired NIC lease.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import re
 import struct
 from pathlib import Path
 
-from unicorn import UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_16, Uc
+from unicorn import UC_ARCH_X86, UC_HOOK_CODE, UC_HOOK_INSN, UC_MODE_16, Uc
 from unicorn.x86_const import (
     UC_X86_REG_AX,
     UC_X86_REG_BP,
@@ -36,6 +37,7 @@ from unicorn.x86_const import (
     UC_X86_REG_SI,
     UC_X86_REG_SP,
     UC_X86_REG_SS,
+    UC_X86_INS_IN,
 )
 
 
@@ -927,6 +929,81 @@ def assert_source_contract() -> None:
     )
 
 
+def test_keyboard_retry_hook(core: bytes, listing: str) -> int:
+    """Repeated hardware setup must keep chaining ordinary keys to the BIOS."""
+    spec = importlib.util.spec_from_file_location("seed_retry_layout", ROOT / "tools/check-layout.py")
+    require(spec is not None and spec.loader is not None, "cannot load layout parser")
+    layout = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(layout)
+    state = layout.parse_equates([
+        ROOT / "targets/ibm_pc_5150/boot/core/layout.inc",
+        ROOT / "targets/ibm_pc_5150/boot/core/data.inc",
+    ])
+    handler = state["esc_int9_handler"]
+    old_vector = state["esc_int9_old"]
+    size = state["esc_int9_handler_len"]
+    sector, sectors, destination = phase_geometry(core, b"H")
+    entry = phase_runtime_symbol(core, listing, b"H", "hardware_setup_stage_ka_template")
+    template = phase_runtime_symbol(core, listing, b"H", "esc_int9_handler_source")
+    cases = 0
+    for ram in (0x4000, 0x8000):
+        for bios_segment, bios_offset in ((0xF000, 0xE987), (0, 0x04C0), (0xF000, handler)):
+            machine = Uc(UC_ARCH_X86, UC_MODE_16)
+            machine.mem_map(0, ram)
+            machine.mem_map(0xF0000, 0x10000)
+            machine.mem_write(destination, core[sector * 512:(sector + sectors) * 512])
+            for register in (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
+                machine.reg_write(register, 0)
+            bios = struct.pack("<HH", bios_offset, bios_segment)
+            machine.mem_write(0x24, bios)
+            machine.mem_write(old_vector, b"\xA5" * 4)
+            stop = 0x04F0
+            reached = []
+
+            def reached_leaf(emulator, address, _size, _data):
+                reached.append(address)
+                emulator.emu_stop()
+
+            machine.hook_add(UC_HOOK_CODE, reached_leaf, begin=stop, end=stop)
+            bios_address = bios_segment * 16 + bios_offset
+            machine.hook_add(UC_HOOK_CODE, reached_leaf, begin=bios_address, end=bios_address)
+            machine.hook_add(UC_HOOK_INSN, lambda _u, port, width, _d: 0x2D,
+                             None, 1, 0, UC_X86_INS_IN)
+            for attempt in range(3):
+                reached.clear()
+                machine.reg_write(UC_X86_REG_SP, ram - 2)
+                machine.mem_write(ram - 2, struct.pack("<H", stop))
+                machine.reg_write(UC_X86_REG_EFLAGS, 0x202)
+                machine.emu_start(entry, stop + 1, count=10_000)
+                require(reached == [stop] and machine.reg_read(UC_X86_REG_SP) == ram,
+                        "keyboard-hook staging did not return with a balanced stack")
+                require(bytes(machine.mem_read(0x24, 4)) == struct.pack("<HH", handler, 0),
+                        "keyboard hook vector does not target its conventional-RAM slot")
+                saved = bytes(machine.mem_read(old_vector, 4))
+                require(saved == bios,
+                        f"keyboard retry {attempt}: saved vector {saved.hex()} replaced BIOS {bios.hex()}")
+                require(bytes(machine.mem_read(handler, size)) == bytes(machine.mem_read(template, size)),
+                        "staged keyboard handler differs from its emitted template")
+                # Hardware IRQ entry leaves IP/CS/FLAGS for the original BIOS
+                # handler. Execute the actual hook and stop only at that leaf.
+                reached.clear()
+                machine.mem_write(ram - 6, struct.pack("<HHH", stop, 0, 0x202))
+                machine.reg_write(UC_X86_REG_SP, ram - 6)
+                machine.reg_write(UC_X86_REG_AX, 0x1234)
+                machine.reg_write(UC_X86_REG_DS, 0x4321)
+                machine.reg_write(UC_X86_REG_EFLAGS, 2)
+                machine.emu_start(handler, 0x100000, count=1000)
+                require(reached == [bios_address], "ordinary keyboard IRQ failed to reach the original BIOS")
+                require(machine.reg_read(UC_X86_REG_SP) == ram - 6
+                        and machine.reg_read(UC_X86_REG_AX) == 0x1234
+                        and machine.reg_read(UC_X86_REG_DS) == 0x4321,
+                        "keyboard hook damaged the BIOS interrupt frame or saved registers")
+                machine.reg_write(UC_X86_REG_CS, 0)
+                machine.reg_write(UC_X86_REG_DS, 0)
+            cases += 1
+    return cases
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -978,6 +1055,7 @@ def main() -> None:
         final_listing = args.final_listing.read_text(encoding="utf-8")
         assert_callback_map("final", final_listing)
         assert_resident_equivalence(base, final)
+        test_keyboard_retry_hook(final, final_listing)
 
     assert_source_contract()
     test_internet_lease(resident, base_listing, dhcp_fails=False)
@@ -998,11 +1076,12 @@ def main() -> None:
     test_286_route(resident, base_listing, load_fails=True)
     test_286_route(resident, base_listing, controller_fails=True)
     test_286_far_ceiling(base, base_listing)
+    keyboard_cases = test_keyboard_retry_hook(base, base_listing)
     print(
         "TLS 1.3 resident dispatch: PASS "
         f"(resident={resident_bytes}, callbacks={len(EXPECTED_CALLBACKS)}, "
         f"base_final={'skipped' if args.base_only else 'identical'}, "
-        "286-routes=checked, dns=root-independent)"
+        f"286-routes=checked, dns=root-independent, keyboard-retry={keyboard_cases})"
     )
 
 

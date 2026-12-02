@@ -68,22 +68,23 @@ fc_fail_code equ tool_seg                     ; parser-only diagnostic scratch; 
 
 tool_phase:
     push bp
+    mov byte [agent_loop_pending], 0     ; clear before panic as well as normal dispatch
+    mov byte [save_pending], 0
+    mov byte [tool_helper_pending], 0
+    mov byte [fc_fail_code], 0
+    cld
     ; Build 11 #5 stage 2: a Ctrl+ESC hard escape longjmp'd here (the hook set esc_panic + jmp chat_loop,
     ; abandoning a hung exec). Draw "> panic stopped" and return WITHOUT dispatching -- a dispatch would
     ; re-run the exec that hung. Clear esc_stop + the adjacent esc_panic together (one word) so "> stopped"
     ; never also shows.
     cmp byte [esc_panic], 0
     je .no_panic
+    call .discard_fc
     mov si, PHASE_LOAD_ADDR + (.panic_text - PHASE_BASE)
     call .draw_status
     mov word [esc_stop], 0
     jmp .loop_stop                       ; clears agent_loop_pending + count, pop bp, ret (no scan, no continue)
 .no_panic:
-    mov byte [agent_loop_pending], 0     ; not boot-cleared; clear each run, set on a tool fire
-    mov byte [save_pending], 0           ; clear each run; native save_env sets it below
-    mov byte [tool_helper_pending], 0    ; memory helper op queued by this parser phase, if any
-    mov byte [fc_fail_code], 0
-    cld
 %ifdef TLS13_PRODUCT_TLS13
     cmp byte [chat_turn_failed], 0
     jne .response_failed
@@ -105,16 +106,7 @@ tool_phase:
 .response_failed:
     ; A rejected/truncated response cannot leave a callable item or a stale
     ; continuation gate behind. Return to human input, never replay a tool.
-    xor ax, ax
-    mov [chat_turn_failed], al
-    push ds
-    pop es
-    mov di, tool_fc_state
-    mov cx, reconnect_state_end - tool_fc_state
-    rep stosb
-    mov di, fc_capture_buf
-    mov cx, fc_capture_max / 2
-    rep stosw
+    call .discard_fc
     cmp byte [esc_stop], 0
     jne .scan_done                      ; preserve the user's explicit stop message
     mov si, PHASE_LOAD_ADDR + (.turn_failed_text - PHASE_BASE)
@@ -159,13 +151,44 @@ tool_phase:
     cmp byte [agent_loop_count], agent_loop_max
     jae .loop_stop
     inc byte [agent_loop_count]
+%ifdef TLS13_PRODUCT_TLS13
+    jmp .return_to_loop
+%else
     pop bp
     ret
+%endif
 .loop_stop:
     mov byte [agent_loop_pending], 0     ; budget spent -> hand back to the user
 .loop_reset:
     mov byte [agent_loop_count], 0
+.return_to_loop:
     pop bp
+%ifdef TLS13_PRODUCT_TLS13
+    ; Loading O overwrites this phase. Tail-enter the resident loader so its
+    ; result returns directly through the original resident caller, preserving
+    ; a failed load's carry. A stopped turn still lets its already queued tool
+    ; finish, exactly as the former resident M/O sequence did.
+    cmp byte [tool_helper_pending], 0
+    je .return_ok
+    mov ax, post_pack_phase_key(core_tool_memory_phase_start, core_tool_memory_phase_end)
+    db 0xe9
+    dw run_core_phase - (PHASE_LOAD_ADDR + ($ - PHASE_BASE) + 2)
+.return_ok:
+    clc                                 ; CF denotes a phase-load failure only
+%endif
+    ret
+
+.discard_fc:
+    xor ax, ax
+    mov [chat_turn_failed], al
+    push ds
+    pop es
+    mov di, tool_fc_state
+    mov cx, reconnect_state_end - tool_fc_state
+    rep stosb
+    mov di, fc_capture_buf
+    mov cx, fc_capture_max / 2
+    rep stosw
     ret
 
 ; Build 11 ESC: draw the dim "> stopped" system line (screen-only, NOT in the model window). Mirrors the

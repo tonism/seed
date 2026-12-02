@@ -408,6 +408,26 @@ the clean ordered four-flow capture described above.
   negotiated protocol and HTTP/2 credit. Both CPU routes accept legal full-size
   TLS records through bounded journals. A displayed answer alone does not prove the HTTP response completed
   or that its session remains reusable.
+- **Native phase-load failures**: the HTTP/2 composition suite runs
+  `tools/crypto-bench/tls13-product/http2/check_h2_tool_load_failure.py`
+  against the final image. Its 50 cases cover every M/O sector with a partial
+  overwrite before the first action and after completed write/execute, on the
+  16 KiB disk and actual 32 KiB phase-cache paths. Require no automatic
+  request or action, one cleanup load, cleared pending captures, visible
+  failure, and a fresh human turn through the actual paused keyboard path.
+  Failed cleanup loads must enter the fatal UI with application keys, IVs,
+  sequences and pending native state retired; the retry choice must return
+  to hardware setup. Stop/panic and ordinary tool error/carry results have
+  separate cases. These synthetic BIOS/provider leaves do not replace the
+  live native write/execute/read, reuse and reconnect matrix.
+- **Retry keyboard chain**: `tools/check-tls13-core-dispatch.py` executes the
+  emitted hook installer three times in each of six scenarios covering
+  16/32 KiB and three original BIOS far pointers. All 18 ordinary
+  key IRQs must reach the original BIOS handler with its frame and saved
+  registers intact. Live no-card CGA/MDA and NIC-present/no-driver tests must
+  accept invalid input, Retry, another invalid input and Restart, returning
+  to the clean menu each time. Testing only the first Retry misses the old
+  self-chaining keyboard-vector defect.
 - **Both-sides recall** (the model remembers its own answers): turn 1 "invent a
   unique nonsense word, reply with only that word"; turn 2 "what word did you
   invent?". Recall of an un-derivable word proves the response entered the window.

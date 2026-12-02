@@ -873,17 +873,27 @@ hardware_setup_stage_ka_template:
     push ds
     pop es
     cld
+    cli
     mov si, low_scratch_start + (esc_int9_handler_source - PHASE_BASE)
     mov di, esc_int9_handler
     mov cx, esc_int9_handler_len
     rep movsb
-    cli
+    ; Retry re-enters hardware setup with this hook already installed. Keep
+    ; the original BIOS chain target instead of saving our own vector and
+    ; looping on the next key. Compare the complete far pointer; an external
+    ; handler at the same offset in another segment still needs chaining.
+    cmp word [0x0026], 0
+    jne .save_vector
+    cmp word [0x0024], esc_int9_handler
+    je .hook_installed
+.save_vector:
     mov ax, [0x0024]
     mov [esc_int9_old], ax
     mov ax, [0x0026]
     mov [esc_int9_old + 2], ax
     mov word [0x0024], esc_int9_handler
     mov word [0x0026], 0
+.hook_installed:
     sti
     pop es
     ret

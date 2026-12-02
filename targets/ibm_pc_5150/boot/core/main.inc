@@ -91,9 +91,10 @@ hal_start:
 
 %ifdef TLS13_PRODUCT_TLS13
     ; Product TLS 1.3 routes own all time acquisition needed by their security
-    ; boundary.  Preserve the old six-byte call site's extent so the resident
-    ; callback ABI and K14's fixed phase keys do not move.
-    times 6 nop
+    ; boundary. Two bytes of the retired call's padding fund the bounded
+    ; native-phase failure recovery below. All resident callbacks from
+    ; agent_setup_error onward retain their established addresses.
+    times 4 nop
 %else
     ; Build 12 task#7: 286-only network-time sync -- set the CMOS RTC for the recertify validity gate,
     ; right after the internet is up and BEFORE the first connect, so the clock is established
@@ -116,16 +117,28 @@ chat_loop:
     ; Native tools run before DPI from resident code. tool_call loads at 0x0700 so it must not be
     ; loaded by DPI itself (also 0x0700); doing that overwrote DPI and could skip the prompt.
     call_post_pack_core_phase core_tool_phase_start, core_tool_phase_end
+%ifdef TLS13_PRODUCT_TLS13
+    ; M tail-dispatches O, so CF reports failure to load either phase. Reload
+    ; M once with the failed-turn latch set: it clears the capture and pending
+    ; gates and renders the normal response failure, never dispatching a tool.
+    ; If that cleanup phase also fails to load, leave through the existing
+    ; fatal retry/restart path rather than continuing with stale state.
+    jnc .tool_helper_done
+    mov byte [chat_turn_failed], 0xff
+    call_post_pack_core_phase core_tool_phase_start, core_tool_phase_end
+    jc agent_setup_error
+%else
     cmp byte [tool_helper_pending], 0
     je .tool_helper_done
     call_post_pack_core_phase core_tool_memory_phase_start, core_tool_memory_phase_end
+%endif
 .tool_helper_done:
     call_post_pack_core_phase core_dpi_phase_start, core_dpi_phase_end
     call prepare_agent_endpoint_path
     ; Build 10 soft-fail: a chat turn ALWAYS returns to DPI. prepare_agent_endpoint_path tries reuse
     ; then a reconnect; if it still fails the user just re-asks (a fresh attempt) instead of hitting
-    ; the fatal retry/restart screen. The fatal path below now serves only the cold setup sequence
-    ; (jc agent_setup_error above), never a mid-chat turn.
+    ; the fatal retry/restart screen. The fatal path also handles an unreadable
+    ; native cleanup phase; ordinary network-turn failures still return to DPI.
     jmp chat_loop
 
 agent_setup_error:

@@ -1,6 +1,60 @@
 # Seed Optimization Campaign
 
-## Accepted product checkpoint: OPT-034 application ChaCha ROL7
+## Accepted product checkpoint: OPT-036 native phase-load recovery
+
+Failed M/O native-tool loads now stop the interrupted continuation. The resident
+loop reloads M once solely to discard the pending call and display the failure;
+if cleanup also cannot load, the existing fatal UI retires pending native state
+and live application keys before offering retry/restart. Completed memory
+operations are not undone. Ordinary tool errors and the executed routine's
+carry flag remain structured results. Repeated hardware setup also preserves
+the original BIOS keyboard vector, fixing input freezing after Retry.
+
+The canonical runtime is `940bcd34937ffd3f6d3a60a96ba0405a40fccf174b932a045703b95931037ed7`.
+Build/inspection/BASIC, **21 HTTP/2 gates**, **19 standalone guards**, both
+issuer fixtures, 6,234 multiplication executions, 431 fixed-trace ChaCha blocks
+and 25,164 direct rotations pass. New coverage includes **50 native phase-load,
+stop and tool-result cases**, plus six hook-installation scenarios exercising
+18 ordinary keyboard IRQs. Three read-only CGA/MDA no-card and NIC-present
+no-driver cases pass invalid input, Retry, another invalid input and Restart;
+all 15 saved screens are reviewed.
+
+Nine reviewed original-speed live cases complete **27 prompted turns** across
+16 KiB ROM BASIC, 32 KiB direct boot, the conforming 286/512 KiB floor and all
+seven ISA NICs. Each floor case performs exactly one native write/execute/read,
+reports AX 42 and bytes `B8 2A 00 CB`, and returns to input. All owned connections,
+reuse, full ten-minute quiet intervals and bounded reconnects pass. All
+**36 TLS deadline windows** pass; the maximum is **11.233071 seconds**.
+
+The 32 KiB native answer spells out the correct values. Its documented timed
+visual review passes functional completion while preserving the original
+literal-42 detector miss and observer interruption. Numeric-format compliance
+remains false. The continuation queue runs only the four unlaunched cases;
+the final queue audit accounts for both queues and their overlap.
+
+K remains byte-identical at **4,034/4,096 bytes**, with **62 bytes** free.
+Fixed resident callbacks, phase-sector budgets, 293 runtime sectors, FAT
+308/309, RAM floors and the 96/96-byte 16 KiB arena/context remain unchanged.
+Both measured response payloads and all eight serialized 286 timing payloads
+retain exact identity. This is a reliability repair, without a new speed or
+user-memory claim. Earlier live native repeats remain unattributed.
+
+`OPT-036/revision-02/integration/final-audit.json` binds the final image/source,
+offline and live acceptance, documentation, VM ownership and preservation.
+All VMs, owned monitors and sleep guards are closed; overlap never exceeds
+three. The same checkout, unrelated changes, 64,740 earlier campaign files,
+8,850 previous-build files, 592 historical-build files, 9,943 first-revision
+evidence files and its 8,852-file build snapshot remain intact. Failed
+first-candidate tests and observer corrections are preserved as non-acceptance.
+Functional emulator acceptance gives no physical entropy credit or broader
+provider-edge guarantee. Overall rocks turned remains **52% (rough 42–62%)**.
+The maintainer approved committing and pushing this checkpoint after reviewing
+its validation. The final audit retains pre-commit HEAD `2a0eaab` and the
+validated documentation snapshot; `OPT-036/revision-02/publication/` binds that
+snapshot, this approval/status update and the resulting commit and push.
+OPT-037 below is the selected next measurement; no new experiment has started.
+
+## Previous committed checkpoint: OPT-034 application ChaCha ROL7
 
 The selected fixed-work ROL7 specialization is integrated into application K.
 Byte-identical timing payloads retain OPT-033's measured **2.10% unsplit and
@@ -58,10 +112,18 @@ pre-commit HEAD `973d4a6` and the validated documentation snapshot;
 `OPT-034/publication/` binds that snapshot, this approval/status update and the
 resulting commit and push.
 
-Next: a bounded investigation of the historical repeated native actions,
-starting with the saved traces and offline continuation/replay evidence.
-Distinguish repeated model requests from repeated runtime execution before
-selecting a fix or another live probe. The cause remains unproven.
+OPT-035 completes the bounded native-repeat attribution investigation below.
+Thirty-two exact-image offline cases distinguish supplied calls, target
+operations and emitted history on the 16 KiB disk and 32 KiB cached paths.
+No tested single response dispatches an action twice. Injected M/O phase-load
+errors do expose a separate continuation defect: a failed M load after execute
+resends the original request without tool history, while a failed O load sends
+an empty result without performing its operation. Historical live causality
+remains unproven; those failures contain no corresponding disk-error trace.
+
+OPT-036 subsequently repairs the reproduced M/O load-error continuation and
+the keyboard Retry defect discovered during verification. Its validated
+checkpoint and remaining limits are recorded above.
 
 ## Previous committed checkpoint: OPT-032 application executable headroom
 
@@ -824,6 +886,11 @@ the bounded application-rotation question and measures its marginal time/space
 tradeoff. OPT-034 validates the selected product implementation without
 counting that investigation again. Wider dialogue, memory, offline-proof,
 freshness and conforming-8088 questions remain open.
+
+After OPT-035's bounded attribution and OPT-036's validated load-failure and
+Retry repairs, the estimate remains **52% explored (rough 42–62%)**. These
+resolve the reproduced reliability defects without closing the wider native-
+repeat question or counting another optimization gain.
 
 ## Selection policy
 
@@ -5559,3 +5626,294 @@ Overall rocks turned remains **52% (rough 42–62%)**; implementation acceptance
 does not count the same measured opportunity again. The maintainer approved
 this checkpoint's commit and push. `publication/` preserves the validated
 snapshot and binds the approval update, resulting commit and remote ref.
+
+### OPT-035 — Attribute native-tool repeats before changing behavior
+
+- Wishes: dialogue reliability and attribution prerequisites for wishes 2 and 10.
+- Question: can one supplied native action cause more than one target execution
+  through response fragmentation, repeated SSE descriptions, or failure and
+  reconnect around a continuation on the current accepted runtime?
+- Baseline: committed/pushed `2a0eaab`, runtime
+  `ce71504affef5f2e4f60bf1d198e3b643c2615aabaaa8ec4ad94f6ce166af227`.
+  The latest three native scenarios each execute one write/execute/read. Older
+  failures repeat actions, but their encrypted captures do not identify the
+  requested calls. The successful OPT-031 diagnostic has intact bounded state
+  but lacks raw provider-call events and complete plaintext requests.
+- Allowed surface: private analysis/fixtures under
+  `build/optimization-campaign/OPT-035/`, focused existing native/HTTP2 checker
+  coverage if supported by a deterministic finding, and this ledger. Product
+  behavior, provider/trust configuration and earlier evidence remain unchanged
+  during attribution. A fix needs a separately recorded causal scope.
+- Required evidence: bind the current image/source and preserved historical
+  failures; distinguish supplied call events, actual target operations and
+  emitted continuation history; execute representative exact-image offline
+  cases across the 16 KiB disk and 32 KiB cached paths, including failure/replay
+  boundaries. Retain all failed fixtures and state what they cannot establish.
+- Exit: a reproducible runtime cause with a bounded repair scope, or a supported
+  negative result and the minimum missing evidence needed to distinguish model
+  requests from runtime repetition. No live root-cause claim from a synthetic
+  peer or the earlier successful diagnostic.
+- Status/owner: active in this campaign chat on the same checkout. OPT-022 is
+  complete/inactive and no other Seed worker or VM is active at entry. Start
+  with saved evidence and offline replay; earlier one-use provider/diagnostic
+  approvals are exhausted. Keep at most three VMs and close each when finished.
+  Overall rocks turned remains **52% (rough 42–62%)**. No commit or push.
+
+#### OPT-035 result — attribution bounded; phase-load defect reproduced
+
+`historical-evidence.json` binds all five preserved rejected native attempts,
+their image/capture/screenshot evidence and the earlier continuation probes.
+The saved action lines are not raw call or dispatch logs. The three OPT-031
+connection audits exclude extra TCP attempts, not additional requests on an
+existing connection. The earlier successful diagnostic did not reproduce a
+repeat and lacks complete provider events and plaintext requests.
+
+`attribution-review.json` independently matches supplied call IDs/arguments,
+actual arena writes/reads and code entries, visible action lines, continuation
+results and whole-line history across **32 current-image cases**. Twenty-four
+normal/transport cases cover full Responses envelopes, 2 KiB reasoning items,
+fragmented DATA/TLS/TCP input, repeated SSE descriptions, numeric arguments and
+long call IDs, explicit second-call controls, post-execute/read failures,
+missing completion boundaries, forged records and bounded first-call retry.
+The eight injected disk-fault cases characterize error handling; they are not
+successful native-work acceptance. All use synthetic credentials and a local
+peer, without provider calls or 86Box VMs.
+
+No tested single completed response executes an action twice. Explicit second
+execute responses produce the second execution, including a repeated-ID
+attribution control that is not a provider conformance claim. Continuation
+transport failures do not replay completed work, and incomplete or forged
+execute replies never execute. These results narrow the hypotheses without
+identifying what the historical live provider requested.
+
+The disk cases expose a concrete defect on both RAM paths. Resident
+`chat_loop` ignores the failure return from loading M (tool parser) and O
+(memory helper). After a write and execute, failure to load M for the next
+read leaves automatic continuation pending: the fourth request is identical
+to the original request, with no tool history. A failed O load before write or
+read sends an empty `function_call_output` although the operation never ran.
+A first M-load failure silently returns to input with the unconsumed capture.
+The synthetic peer's fixed answer in these fault cases proves no correct
+native result. None directly re-executes an action; they can deprive the model
+of completed-work evidence, but no disk failure was established in the old
+live repeats. Do not label their historical cause fixed or proven.
+
+The first two M-fault fixture attempts are preserved as non-acceptance. The
+inherited isolated fixture left `save_pending` at poisoned `0xa5`; bypassing
+M then entered an unmodelled ENV-save path. The corrected entry sets it to
+zero, as the preceding M invocation does before real human input. Product
+bytes and memory guards are unchanged. The history binder's first read-only
+attempt also remains preserved: it incorrectly interpreted `wire_sha256` as
+the JSON report rather than the pcap; all named historical hashes verify after
+correcting that mapping.
+
+`next-repair-scope.json` records the causal source boundary, failure contract,
+sector-fault/next-human tests, and required product validation. The repair must
+stop automatic continuation on M/O load failure, show the existing failure
+path, clear stale pending state and preserve completed actions. Any later
+live attribution run needs ordered provider events, complete credential-free
+request bodies, actual operation entries and phase-load outcomes from the
+same failing exchange; previous one-use diagnostic approvals are exhausted.
+
+Only this ledger and new private OPT-035 evidence change. The final audit
+binds the unchanged accepted image/source, protected files and prior evidence.
+All tests are finished; zero 86Box VMs are open. This attribution checkpoint
+does not add an implemented optimization or count the same coverage twice.
+Overall rocks turned remains **52% (rough 42–62%)**. No commit or push.
+
+### OPT-036 — Stop native continuation after a tool-phase load failure
+
+- Wishes: dialogue reliability and trustworthy completion of native actions.
+- Question: can the current M/O disk-load failures return visibly to human
+  input without another request or operation, while retaining fixed resident
+  callbacks, phase/FAT/arena/stack contracts and normal native behavior?
+- Baseline: OPT-035's current-image fault fixtures reproduce original-request
+  resubmission after M failure and empty unexecuted output after O failure on
+  both 16 KiB disk and 32 KiB cached paths. HEAD remains `2a0eaab`.
+- Authorization: the maintainer requested fixing the tool-phase load failures
+  and running the full verification. Same checkout; no commit or push.
+- Allowed surface: the resident chat-loop dispatch, native M/O phase return
+  contract, pending-state/session retirement in the existing fatal UI, focused
+  exact-image failure/recovery checks, idempotent keyboard-hook installation on
+  hardware retry, corresponding build
+  gate wiring, documentation, and new private OPT-036 evidence. Preserve the
+  earlier ledger, accepted build snapshot, unrelated files and all evidence.
+  No trust/provider/configuration, tool ABI, NIC behavior or memory-floor change.
+- Implementation direction: make M tail-dispatch its queued O helper so the
+  resident caller sees either load error. On error, mark the turn failed and
+  reload M once only for its existing cleanup/fast-typed failure path. This
+  recovery must never dispatch the captured action. If even the error phase
+  cannot load, use the existing fatal retry/restart path instead of sending a
+  request or executing partially loaded code. Keep the resident callback ABI
+  and all existing sector budgets; the retired NTP call padding can fund the
+  small control-flow change.
+- Required evidence: fail every M/O sector with a partial overwrite before
+  first action and after completed execute, on both RAM paths; check actual
+  operations, no automatic request, cleared pending state, visible error,
+  next-human recovery, repeated recovery-load failure and explicit stop paths.
+  Run the complete final-image offline matrix, both issuer/CPU/RAM/RTC/negative
+  gates, composition/crypto/timing equivalence, then the original-speed live
+  16 KiB, 32 KiB, 286/512 KiB and seven-ISA-NIC acceptance matrix. Bind all
+  connections, fresh deadlines, reuse and full quiet/reconnect intervals.
+- Exit: a validated working product checkpoint and updated docs, or a specific
+  preserved failure requiring further repair. The old live repeats remain
+  unattributed unless new evidence establishes their cause. Never count an
+  instrumented or synthetic result as live acceptance.
+- Owner/status: this campaign chat; validation complete and commit/push approved.
+  Keep no more than three VMs and
+  close each when finished. Overall rocks turned **52% (rough 42–62%)**.
+- Implementation checkpoint: the private assembled repair passes 50 exact-image
+  cases: 28 partial-sector M/O failures, 12 failed-cleanup/fatal-UI cases, six
+  explicit-stop/panic cases and four tool-result/CF cases across 16 KiB and
+  32 KiB. Next-human recovery executes the actual paused keyboard continuation.
+  The earlier native-tool, prompt/scroll and ENV gates also pass. F retires
+  pending captures and all application keys/IVs/sequences before retry/restart
+  if M cannot load even for cleanup. The canonical build and complete offline
+  suite are running; these private results are not live product acceptance.
+- Preservation: `OPT-036/preservation-during-build.json` verifies all 64,740
+  earlier evidence files, 8,850 previous-build snapshot files, 592 historical
+  acceptance files in the build tree and unrelated changes. HEAD and index
+  remain unchanged. Current public IPv4 provider preflight matches the accepted
+  exact leaf and WE1 chain without sending credentials or an application request.
+- First-candidate offline checkpoint: runtime
+  `2f3234c234bd84761ebd4742aaafc2ee91c0f7b81c7acf5a35cf247c7217d9f0`
+  passes build/inspection/BASIC, 21 HTTP/2 gates (including all 50 injected
+  tool-load failures), 19 standalone guards, both issuers, 6,234 multiplication
+  executions, 431 fixed-trace ChaCha blocks and 25,164 direct rotations.
+  All eight serialized 286 payloads retain exact identity. Both response
+  fixtures were rebuilt and measured again: three repetitions each at 373
+  unsplit and 376 fragmented BIOS ticks. Their timing VMs closed cleanly.
+  K remains byte-identical at 4,034/4,096 bytes; runtime size is 293 sectors,
+  and FAT allocation remains 308/309. F/M/O use 852/1,479/1,780 bytes within
+  their existing two/three/four-sector slots. Fixed resident callbacks and
+  every phase-table entry remain unchanged; the hard-escape jump is regenerated
+  for the two-byte-earlier chat-loop entry.
+- Test-harness corrections: preserve the first private composition audit's
+  bounded listing-label scan error and the response fixture's missing
+  `serial.inc` build failure. The corrected audit reads phase starts from the
+  emitted table; the missing unchanged include is copied with provenance.
+  Successful checks are retained by their logs and image/source binding.
+  Neither correction changes the product binary or waives a product gate.
+- First-candidate status: `OPT-036/integration/candidate-binding.json` binds
+  its offline results. Live negative tests stopped at the keyboard retry defect
+  described below; the nine-case network matrix never started. Full visual/wire
+  review and updated product docs remain pending; no commit/push.
+- The first no-card CGA observer timed out because default OCR omitted the
+  dim error line, although the original screenshot visibly shows the correct
+  error, choices and prompt. That VM closed and its failed result is retained.
+  `failure-menu-observer-correction.json` records the raw screenshot and the
+  private observer correction: combine default and adaptive OCR from the same
+  image, retaining both outputs and requiring the exact error, choices and input
+  prompt. The corrected full three-case run is separate under
+  `integration/failure-menus-02/`; the product and shared harness are unchanged.
+- The corrected observer then exposed a real retry failure: the error menu
+  redraws, but a subsequent key cannot reach the BIOS. The emitted hardware
+  setup installs INT 9 again and saves its own `0000:3de6` pointer as the old
+  handler, producing an endless self-chain. `keyboard-retry-before-fix.json`
+  reproduces this in both the previously accepted image and the first repair
+  candidate; it is not caused by the new M/O dispatch. Both negative-test VMs
+  closed, with unchanged images and protected profiles.
+- The bounded retry repair preserves the old BIOS vector when the complete
+  current far pointer already names Seed's hook. Staging now disables interrupts
+  before copying that active handler. A new emitted-code dispatch gate covers
+  16/32 KiB, three original-vector placements (including the same offset in a
+  different segment), and three installations each: all 18 ordinary keyboard
+  IRQs chain to the original BIOS leaf, with stack/registers intact. Prototype
+  `940bcd34937ffd3f6d3a60a96ba0405a40fccf174b932a045703b95931037ed7`
+  passes. H gains 15 bytes within its existing four-sector slot; no new runtime
+  memory, phase sectors, provider/trust change or driver behavior is introduced.
+- Current verification is isolated under `OPT-036/revision-02/`. The first
+  candidate's complete 8,852-file build and all 9,943 first-revision evidence
+  files are separately preserved and hashed. The canonical build, complete
+  offline suite and preservation audit are running again with both fixes.
+  Inspect `revision-02/integration/finish-candidate.log` and the recorded VM
+  ownership before continuing. No VMs are currently open. Overall rocks turned
+  remains **52% (rough 42–62%)**.
+- Second-candidate offline acceptance: the canonical runtime is
+  `940bcd34937ffd3f6d3a60a96ba0405a40fccf174b932a045703b95931037ed7`.
+  Build/inspection/BASIC, all 21 HTTP/2 gates, 19 standalone guards, both
+  issuer fixtures and the arithmetic/trace matrices pass again. The dispatch
+  gate includes six repeated-hook scenarios and 18 ordinary keyboard chains.
+  All eight serialized timing payloads and both measured response payloads
+  remain byte-identical. The composition audit confirms fixed callbacks,
+  unchanged phase sectors, K at 4,034 bytes and FAT at 308/309.
+  The three read-only CGA/MDA no-card and NIC-present/no-driver tests now pass
+  initial menu, invalid input, Retry, another invalid input and warm Restart;
+  all 15 screenshots are reviewed and those VMs are closed. The nine-case
+  original-speed live network matrix is running under the three-VM limit.
+  Product docs and the final visual/wire audit remain pending.
+- Live progress: the 286/512 KiB, 32 KiB direct-entry and 3c503/MDA cases
+  pass their visual and complete wire/connection reviews. The 286 native result
+  passes automatically. The 32 KiB native result correctly spells out AX and
+  the bytes, with exactly one write/execute/read and a returned prompt within
+  the original budget. Its documented timed format-mismatch review preserves
+  the literal-42 detector miss; numeric-format compliance remains false.
+  Stopping that finished observer leaves its original `KeyboardInterrupt()`
+  result intact. The original queue finishes its already launched cases;
+  `revision-02/coordinate_remaining.py` owns only the four unlaunched cases.
+  Both share the global three-VM limit, and the final queue audit accounts for
+  overlap and every owned VM. Completed VMs are closed. The remaining live
+  cases and final audit are active; no product acceptance or commit/push yet.
+
+#### OPT-036 result — repaired and fully functionally verified
+
+The second candidate passes the complete offline matrix, all three live
+failure-menu sequences and all nine original-speed network cases. The final
+checkpoint at the top of this file records the image, counts, timing bounds,
+32 KiB numeric-format limitation and retained capacity. Both fixes are in the
+shipping runtime. Product architecture, UI, testing and build-history docs
+describe the verified behavior.
+
+The two-queue audit accounts for every attempted case, the original queue's
+documented format-review stop and all overlap. The quiet-window audit proves
+the full 600 seconds before both the next submitted prompt and client payload
+in every case. The final preservation audit retains all prior evidence and
+unrelated changes, including the first candidate and every failed observation.
+No runtime gate is waived by the manual format review.
+
+`revision-02/integration/final-audit.json` is the checkpoint entry point.
+All owned VMs, captures, supervisors and sleep guards are closed. The validation
+snapshot retains HEAD `2a0eaab` and an empty index. The maintainer subsequently
+approved this checkpoint's commit and push. `revision-02/publication/` preserves
+the validated snapshot and binds the approval update, resulting commit and
+remote ref. Overall rocks turned remains **52% (rough 42–62%)**.
+
+
+### OPT-037 — Refresh current whole-dialogue cost attribution
+
+- Wishes: 2 and 6, with 3, 5 and 10 for reconnect, capacity and whole-route
+  accounting. Status: selected next measurement; no experiment started.
+- Question: after the accepted response-credit, phase-load and arithmetic
+  changes, which remaining local cost most limits the current 16 KiB dialogue
+  and post-idle return path, and which bounded change offers the best measured
+  benefit within the retained memory and executable-space budgets?
+- Baseline: OPT-036's validated runtime
+  `940bcd34937ffd3f6d3a60a96ba0405a40fccf174b932a045703b95931037ed7`,
+  its nine accepted captures, 27 submitted turns and reviewed return screens.
+  K uses 4,034/4,096 bytes; runtime/FAT and the 96/96-byte arena/context remain
+  unchanged. OPT-025 predates the accepted credit, read-count, multiplication
+  and ChaCha changes, so its attribution cannot simply be reused as current.
+- First pass: bind the saved final-image captures and events, compare the
+  16 KiB, 32 KiB and 286 paths, and identify request/response traffic and
+  returned-prompt intervals. Focus on repeated compaction, ordinary record
+  handling and post-idle proof/setup. Corroborate candidate explanations with
+  current source and emitted-code attribution; use isolated synthetic fixtures
+  if needed to distinguish costs that ciphertext alone cannot establish.
+- Allowed surface: this ledger and new private evidence under `OPT-037/`.
+  Product source, shipping artifacts, configuration, trust and all earlier
+  evidence remain read-only during measurement. Begin with saved evidence;
+  no new VM or provider request is part of this first pass. Earlier one-use
+  diagnostic approvals remain exhausted.
+- Required evidence: exact image/owned-flow binding, complete submitted-to-ready
+  timelines, explicit treatment of compaction/native continuations, and a
+  distinction between observed wire intervals, instruction counts and measured
+  elapsed component time. Never assign encrypted traffic to provider semantics
+  without supporting evidence or claim a speedup from unmatched live runs.
+- Exit: rank the remaining costs and select one bounded follow-up with a
+  concrete time/code/RAM/read tradeoff, or record the minimum missing evidence
+  if the current data cannot support that choice. Do not select the unchosen
+  larger ChaCha unroll merely because it is already measured; its extra 25
+  bytes saved only two ticks in the controlled response fixture.
+- Historical native-repeat causes remain unattributed; this measurement must
+  not relabel them as fixed. Overall rocks turned remains **52% (rough 42–62%)**
+  until new investigation is completed. All VMs are closed at selection.
