@@ -403,6 +403,37 @@ load-error continuation defect. The
 binds current acceptance, preserved failed attempts and evidence. The runtime
 splash number is unchanged.
 
+The application Poly1305 multiplier now runs four fixed shift/add rounds per
+loop iteration, retaining all sixteen bit steps and the existing register,
+carry and 24-byte stack contract. The exact measured helper is integrated into
+the regenerated product image. Byte-identical controlled response payloads
+retain the 373 -> 367 unsplit and 376 -> 370 fragmented BIOS-tick results:
+six ticks / 0.3296 seconds, or 1.61% / 1.60%. This is a response-component gain;
+no whole-turn or provider-latency improvement is claimed.
+
+The helper costs 30 executable bytes. K uses 4,064 of 4,096 bytes, leaving 32;
+RAM floors, arena/context, stack, 34 response reads, eight outgoing records,
+phase-sector budgets, 293 runtime sectors and FAT 308/309 remain unchanged.
+Canonical build/inspection/BASIC, 21 HTTP/2 gates, 19 standalone guards,
+6,234 multiplication executions, 431 ChaCha blocks, 25,164 direct rotations,
+50 tool-load failure cases and six keyboard Retry scenarios pass. All eight
+serialized 286 timing payloads retain exact identity.
+
+Nine reviewed original-speed live cases complete 27 prompted turns across
+both 8088 entry floors, the conforming 286 floor and all seven ISA NICs.
+All 36 TLS windows pass, with a maximum of 11.214563 seconds; every owned
+connection, reuse, full ten-minute quiet interval and bounded reconnect is
+accounted for. Each floor completes exactly one native write/execute/read
+with AX 42 and bytes `B8 2A 00 CB`. The 32 KiB answer uses words and passes the
+documented timed functional review; its literal-number detector miss and
+numeric-format noncompliance remain recorded. Three read-only no-card/no-driver
+Retry/Restart cases also pass. All VMs are closed; overlap never exceeded three.
+User-requested partial attempts remain preserved outside complete acceptance.
+The [integration record](optimization-campaign.md#opt-039--integrate-the-measured-four-round-multiplication-helper)
+binds the evidence and preservation audit. Physical entropy characterization,
+broader provider-edge repetition and historical native-repeat attribution
+remain open. The runtime splash number is unchanged.
+
 ## Forward-looking ideas
 
 Not yet built. Completed untagged Build 12 items are no longer listed here;

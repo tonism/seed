@@ -190,9 +190,10 @@ forgery isolation, every phase-swap failure, outbound credit, response completio
 native effects, compaction/retry and far-context serialization. Keep maximum
 record and torn-read cases: short successful replies do not cover those lifetimes.
 
-The application Poly1305 multiplier uses two fixed shift/add rounds per loop
-iteration. Its build gate checks the emitted K image against an independent
-integer oracle, including full-width operands, preserved registers, bounded
+The application Poly1305 multiplier uses four fixed shift/add rounds per loop
+iteration, covering all sixteen bits in four iterations. Its build gate checks
+the emitted K image against an independent integer oracle, including full-width
+operands, preserved registers, bounded
 reads/writes and the existing 24-byte stack frame. It also compares instruction
 and memory-address traces across operand patterns in a 16 KiB mapping. This
 checks fixed work without claiming physical side-channel characterization.
@@ -217,7 +218,7 @@ python3 tools/crypto-bench/tls13-product/check_chacha_app_rotations.py \
   --listing build/ibm_pc_5150/SEED.SYS.lst
 ```
 
-K uses 4,034 of its 4,096 executable bytes, leaving 62 bytes for code growth.
+K uses 4,064 of its 4,096 executable bytes, leaving 32 bytes for code growth.
 The product application omits the uncalled legacy TLS 1.2 Finished wrapper;
 historical/non-product assembly retains it. The eight-sector load and fixed
 file slot are unchanged. After any layout change, regenerate the cold and
@@ -225,9 +226,13 @@ ordinary application references and repeat the layout/composition and affected
 live gates. The [campaign ledger](optimization-campaign.md#opt-032--recover-k-space-from-an-unreachable-legacy-finished-wrapper)
 records the wrapper-removal instruction/reference audit. The
 [ROL7 integration record](optimization-campaign.md#opt-034--integrate-the-measured-application-rol7-specialization)
-binds the current emitted helper, matched response/timing payloads and full
-exact-floor live matrix. The controlled component gain does not establish
-whole-turn or provider latency.
+records that helper's independent validation. The
+[four-round multiplication integration](optimization-campaign.md#opt-039--integrate-the-measured-four-round-multiplication-helper)
+binds the current emitted image, matched response/timing payloads and full
+exact-floor live matrix. Its additional 30 executable bytes retain the measured
+373 -> 367 unsplit and 376 -> 370 fragmented BIOS-tick results for the controlled
+4 KiB response component, with the same 34 reads and eight outgoing records.
+This component gain does not establish whole-turn or provider latency.
 
 The 286 product directory contains the module/controller KATs. Its aggregate
 serialized exact-floor timing gate is:

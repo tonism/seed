@@ -1,6 +1,62 @@
 # Seed Optimization Campaign
 
-## Accepted product checkpoint: OPT-036 native phase-load recovery
+## Accepted product checkpoint: OPT-039 four-round multiplication
+
+The selected fixed-work Poly1305 multiplication helper is integrated into the
+canonical product. Four shift/add rounds per iteration retain sixteen bit
+steps with four public loop branches. The exact regenerated response payloads
+retain OPT-038's measured **373 -> 367 unsplit / 376 -> 370 fragmented BIOS
+ticks**: six ticks / **0.3296 seconds**, or **1.61% / 1.60%**, in the controlled
+4 KiB response component. No whole-turn or provider-latency gain is claimed.
+
+The helper costs 30 executable bytes: K uses **4,064/4,096 bytes**, leaving
+**32 bytes**. RAM floors, the 96/96-byte 16 KiB arena/context, stack, 34 response
+reads, eight outgoing records, phase-sector budgets, 293 runtime sectors and
+FAT 308/309 remain unchanged. The runtime SHA-256 is
+`679587f303b93786e1537fd867bf7781f91ca4439c3a2adca6364b90e8415f70`.
+
+Canonical build/inspection/BASIC, **21 HTTP/2 gates**, **19 standalone guards**,
+both issuer fixtures, 6,234 multiplication executions, 431 fixed-trace ChaCha
+blocks, 25,164 direct rotations, 50 tool-load failure cases and six keyboard
+Retry scenarios pass. All eight serialized 286 timing payloads remain
+byte-identical. Three read-only CGA/MDA no-card and NIC-present no-driver cases
+pass invalid input, Retry, another invalid input and Restart; all 15 screens
+are reviewed.
+
+Nine reviewed original-speed live cases complete **27 prompted turns** across
+16 KiB ROM BASIC, 32 KiB direct boot, the conforming 286/512 KiB floor and all
+seven ISA NICs. Each floor performs exactly one native write/execute/read,
+reports AX 42 and bytes `B8 2A 00 CB`, and returns to input. All owned
+connections, reuse, full ten-minute quiet intervals and bounded reconnects
+pass. All **36 TLS deadline windows** pass; the maximum is **11.214563 seconds**.
+
+The 32 KiB native answer spells out the correct values. Its documented timed
+visual review passes functional completion while preserving the original
+literal-42 detector miss and observer interruption. Numeric-format compliance
+remains false. The continuation queue runs only the five unlaunched cases;
+the queue audit accounts for both queues and their overlap. The earlier three
+user-stopped partial cases remain unchanged and outside complete acceptance.
+
+`OPT-039/integration/final-audit.json` binds the final image/source, offline and
+live acceptance, documents, queue ownership and preservation. All VMs, owned
+monitors and sleep guards are closed; overlap never exceeds three. The same
+checkout, unrelated changes, optional local configuration, **86,267 earlier
+campaign files**, **8,852 previous-build files**, 592 historical-build files,
+nine symlinks and eleven baseline artifacts remain intact. The stopped live
+attempt retains its separate 294-file manifest.
+
+Functional emulator acceptance gives no physical entropy credit or broader
+provider-edge guarantee. Historical native repeats remain unattributed.
+OPT-037/038 measurement documentation is carried into this product change,
+without a documentation-only commit. The maintainer approved committing and
+pushing this checkpoint after reviewing its validation. The final audit retains
+pre-commit HEAD `ef68db1` and the validated documentation snapshot;
+`OPT-039/publication/` binds that snapshot, this approval/status update and the
+resulting commit and push. Overall rocks turned remains **52% (rough 42–62%)**.
+OPT-040's proposed post-idle attribution scope is recorded below; it has not
+started.
+
+## Previous committed checkpoint: OPT-036 native phase-load recovery
 
 Failed M/O native-tool loads now stop the interrupted continuation. The resident
 loop reloads M once solely to discard the pending call and display the failure;
@@ -52,7 +108,9 @@ The maintainer approved committing and pushing this checkpoint after reviewing
 its validation. The final audit retains pre-commit HEAD `2a0eaab` and the
 validated documentation snapshot; `OPT-036/revision-02/publication/` binds that
 snapshot, this approval/status update and the resulting commit and push.
-OPT-037 below is the selected next measurement; no new experiment has started.
+OPT-037's saved-evidence attribution and OPT-038's matched four-round
+multiplication measurements are recorded below. OPT-039 subsequently integrates
+and validates that measured helper in the product; its checkpoint is above.
 
 ## Previous committed checkpoint: OPT-034 application ChaCha ROL7
 
@@ -537,6 +595,11 @@ re-explained.
 
 Never commit or push as part of an automatic handoff between spikes.
 
+The maintainer does not want documentation-only campaign commits. Carry
+measurement results into the next justified product implementation and its
+validation checkpoint; do not pause to propose a commit containing only the
+ledger or private experiment results.
+
 ## Context and spike protocol
 
 The campaign task is the controller and the default execution context. A spike
@@ -809,11 +872,11 @@ merely that one spike ran.
 | Wish | State | Best current result | Active/next spike |
 | --- | --- | --- | --- |
 | 1. 8088 handshake margin | partially solved | seven-NIC matrix worst 11.2196 s; matched 3c503 13.7220 -> 11.2317 s; under-12 target observed | OPT-002 committed as `de9cf53` |
-| 2. 8088 dialogue loop | partially solved | The prior accepted OPT-030/031 layout measured 3.30% / 3.27% controlled response-component gains; OPT-032 retains equivalent surviving instructions and matched response work | OPT-034 integrates and validates OPT-033's further 2.10% / 2.08% component saving; no whole-dialogue latency claim |
+| 2. 8088 dialogue loop | partially solved | OPT-034 retains the measured 373/376-tick response components; OPT-039 reaches 367/370 ticks, a further 1.61% / 1.60% saving | OPT-039 integrates and validates the selected four-round multiplier; no whole-dialogue latency claim |
 | 3. 8088 offline proof | partially solved | OPT-022 FO: 415 -> 334 BIOS ticks; OPT-024 KeyGen: 417 -> 332 ticks, 22.9039 -> 18.2352 s, same sector/RAM/read budgets | OPT-022/024 committed as `29bca48`; P-256 and remaining Keccak costs remain open; no whole-route speed claim |
-| 4. Floppy capacity | backlog | 308/309 FAT sectors remain allocated; K uses 4,034 bytes but retains eight loaded sectors inside its fixed fifteen-sector file slot | OPT-032 recovers executable headroom only; no FAT-sector saving |
-| 5. 16 KiB memory/executable space | partially solved | OPT-032 recovers 77 K executable bytes, 4,096 -> 4,019; user arena/context remains 96/96 B and RAM/stack/load bounds are unchanged | OPT-034 validates the selected 15-byte ROL7 change, leaving 62 bytes; the additional 25-byte unroll is not selected |
-| 6. Interactive floppy activity | partially solved | OPT-027 controlled responses reach 34 reads from 146 unsplit / 162 fragmented; same RAM/FAT allocation and outgoing-record count | Functional live acceptance complete through OPT-028; no whole-turn floppy-free or elapsed-time claim |
+| 4. Floppy capacity | backlog | 308/309 FAT sectors remain allocated; K uses 4,064 bytes but retains eight loaded sectors inside its fixed fifteen-sector file slot | OPT-032 recovers executable headroom only; no FAT-sector saving |
+| 5. 16 KiB memory/executable space | partially solved | OPT-032 recovers 77 K executable bytes, 4,096 -> 4,019; user arena/context remains 96/96 B and RAM/stack/load bounds are unchanged | The selected ROL7 and four-round multiplication changes consume 15 and 30 bytes, leaving 32; the larger ROL12 unroll remains unselected |
+| 6. Interactive floppy activity | partially solved | OPT-027 controlled responses reach 34 reads from 146 unsplit / 162 fragmented; same RAM/FAT allocation and outgoing-record count | Functional live acceptance retained through OPT-039; no whole-turn floppy-free or elapsed-time claim |
 | 8. Conforming hybrid TLS on 8088 | backlog | ~45.75 s X25519 blocker | — |
 | 9. 8088 freshness/rotation | backlog | image refresh restores the exact leaf and bounded WE1/YE2 compatibility; general 8088 on-target freshness/rotation remains open | OPT-003 operational evidence and OPT-031 dual-issuer repair |
 | 10. Whole-system Pareto audit | partially solved | OPT-009/010 receiver/overlay bounds and OPT-011/012 codec work reconciled with OPT-013 cache reconstruction: 509 named preserved bytes, 414-B component, 8-B stack; existing loader schedule still exceeds 16 KiB | OPT-013 audit complete; broader audit remains open |
@@ -891,6 +954,17 @@ After OPT-035's bounded attribution and OPT-036's validated load-failure and
 Retry repairs, the estimate remains **52% explored (rough 42–62%)**. These
 resolve the reproduced reliability defects without closing the wider native-
 repeat question or counting another optimization gain.
+
+After OPT-037's current-image dialogue attribution, the estimate remains
+**52% explored (rough 42–62%)**. Refreshing this already explored cost surface
+and separating compaction-shaped traffic from record cycles does not count
+the same avenue twice. OPT-038 subsequently measures the further loop-width
+tradeoff within the existing fixed-work multiplication avenue; the estimate
+remains 52%, without counting the unintegrated candidate as a product gain.
+
+OPT-039 integrates and validates that selected helper in the canonical product.
+The estimate remains **52% explored (rough 42–62%)**: implementation acceptance
+does not count the measured multiplication avenue a second time.
 
 ## Selection policy
 
@@ -5882,7 +5956,8 @@ remote ref. Overall rocks turned remains **52% (rough 42–62%)**.
 ### OPT-037 — Refresh current whole-dialogue cost attribution
 
 - Wishes: 2 and 6, with 3, 5 and 10 for reconnect, capacity and whole-route
-  accounting. Status: selected next measurement; no experiment started.
+  accounting. Status: measurement complete in this campaign chat on the same
+  checkout; OPT-038 selected. No new VM or provider call.
 - Question: after the accepted response-credit, phase-load and arithmetic
   changes, which remaining local cost most limits the current 16 KiB dialogue
   and post-idle return path, and which bounded change offers the best measured
@@ -5917,3 +5992,386 @@ remote ref. Overall rocks turned remains **52% (rough 42–62%)**.
 - Historical native-repeat causes remain unattributed; this measurement must
   not relabel them as fixed. Overall rocks turned remains **52% (rough 42–62%)**
   until new investigation is completed. All VMs are closed at selection.
+
+#### OPT-037 result — current costs and the next bounded experiment
+
+The saved final-image captures account for all nine cases and 27 prompted
+turns, without new provider calls or 86Box runs. Every owned flow, record,
+submit/ready boundary, accepted gate and visual review is bound to the current
+runtime. No record crosses a submitted/ready observation boundary.
+
+The median full-window incoming-543-byte to outgoing-48-byte cycle is
+**2.632905 s at 16 KiB, 2.632360 s at 32 KiB and 0.873333 s at 286/512 KiB**,
+across 1,545 / 546 / 400 cycles. Median delivery of the next incoming record is
+about 0.0038 s. Post-upload incoming-to-48-byte gaps occupy 81.07%, 87.60% and
+89.88% of the first three NE2000 16 KiB turns. These are host wire intervals
+combining local work, transport, emulation and scheduling, not pure CPU time.
+
+Actual emitted hardware initialization confirms context/compaction thresholds
+of 96/72 bytes at 16 KiB and 224/168 at 32 KiB. Nine synthetic R/X cases verify
+threshold, pending-prompt overflow, captured-summary promotion and compaction
+retry decisions. Two additional ample-credit cases reproduce the fixed
+normal/compaction chunk shapes. Compaction itself emits 34- and 48-byte DATA
+records: several larger outbound bursts can belong to one request. The
+analysis therefore groups source-supported silhouettes and excludes upload
+gaps before describing response handling.
+
+Those silhouettes support a compaction followed by the normal request on the
+16 KiB reused text turns, and a compaction plus four ordinary/native requests
+on its native turn. The 32 KiB reused text turns have one request each and its
+native turn has four. The extra compaction-shaped responses account for
+33,197 / 48,683 bytes on the two reused 16 KiB text turns and 71,542 bytes on
+its native turn. These are encrypted TLS wire bytes including overhead, not
+decoded summary text or provider reasoning. Historical native repeats remain
+unattributed. The preserved 32 KiB word-form result retains its numeric-format
+limitation and timed manual-review boundary.
+
+The first request on the new post-idle connection begins at **290.665 / 262.002
+/ 138.724 s** from submission on the main 16 KiB / 32 KiB / 286 cases. Of that,
+73.520 / 61.455 / 6.347 s follows client Finished. The 8088 security boundary
+deliberately permits credential-free liveness before full FO/proof and
+status-last credential unlock; Finished does not mark application readiness.
+The wire evidence cannot split that proof/liveness/load/restoration interval
+into component timings. This remains a separate attribution opportunity.
+
+Fresh emitted-code profiling exactly reproduces the retained 4 KiB totals:
+7,043,930 unsplit / 7,101,085 fragmented hooks, 34 reads, eight outgoing
+records and stack low `0x3fc0`. Unsplit shares are **40.89% fixed-word multiply,
+23.82% ChaCha, 20.55% pre-tag retention and 3.90% response parsing**. The
+retention snapshot alone is 5.85%. These are work counts; the already measured
+373/376-tick component timings remain unchanged and no live speedup is inferred.
+
+Ranked next work: first measure a mechanical four-round multiplication unroll
+within the current K slot; retain compaction/provider-volume and post-idle
+phase attribution as larger but less isolated questions. The previously
+measured larger ChaCha unroll spends 25 bytes for two ticks, while retention
+changes have a higher authentication-state proof burden. Neither is selected
+merely because its code is available or its hook share is large.
+
+The first private capture analyzer failure is preserved. It applied an older
+286 HTTP/1.1 aggregate flag to accepted HTTP/2 flows. The corrected observer
+uses the unchanged current HTTP/2 framing/deadline boundary and retains every
+original gate hash; no product gate is waived. `OPT-037/REPORT.md`,
+`attribution-summary.json` and `final-audit.json` bind the observations,
+synthetic corroboration, unchanged product and full preservation inventory.
+No shipping source, artifact, configuration or earlier evidence changed.
+No commit or push. Overall rocks turned remains **52% (rough 42–62%)**.
+
+### OPT-038 — Measure a four-round fixed-work multiplication loop
+
+- Wishes: 2 and 6, with 5 and 10 for executable space and whole-route cost.
+- Question: does repeating four identical bit rounds per public loop iteration
+  instead of two improve both matched 4.77 MHz 4 KiB response fixtures by at
+  least 1%, without changing arithmetic, fixed work, RAM, stack, reads or slots?
+- Baseline: OPT-036's accepted runtime
+  `940bcd34937ffd3f6d3a60a96ba0405a40fccf174b932a045703b95931037ed7`,
+  K 4,034/4,096 bytes, retained response timings 373/376 ticks and OPT-037's
+  exact current profiles. Four-round unrolling predicts 30 added bytes,
+  K 4,064/4,096 with 32 free, and 90,720 / 91,584 fewer hooks (about 1.29%).
+  Those predictions are not a measured elapsed gain.
+- Allowed surface: this ledger and new isolated `OPT-038/` copies, fixtures
+  and reports. The private application helper may repeat the unchanged
+  seven-instruction bit body four times and change the public count to four.
+  No new multiplication design, hardware MUL, data-dependent control flow,
+  scratch, provider call, trust/configuration or shipping source/artifact edit.
+  Preserve prior evidence and unrelated changes on this same checkout.
+- Required evidence: exact baseline/candidate size and byte binding; full-width
+  arithmetic/carry/caller/stack equivalence and fixed traces; AEAD/hostile,
+  response-credit and real-loader composition checks; identical split/unsplit
+  output, packets and memory; repeated matched original-speed component timing
+  with all synthetic leaves stated; RAM/read/record/sector/FAT tradeoffs and a
+  final preservation audit. Keep at most three VMs; close each when finished.
+- Exit: select a measured narrow integration follow-up or record the bounded
+  negative result and continue selection. A private win does not change product
+  acceptance; integration needs complete regeneration and the affected live
+  matrix. No commit or push without fresh approval.
+- Status/owner: **measurement complete; OPT-039 integration selected** in this
+  campaign chat. The shipping runtime remains unchanged. All VMs and the owned
+  sleep guard are closed. Overall rocks turned **52% (42–62%)**.
+
+#### OPT-038 result — select the four-round helper
+
+The private candidate
+`1f5bf052e44081210f39c9740d4561cdcfd98953696163251346633ef2101167`
+repeats the exact accepted seven-instruction bit body four times per public
+loop iteration, reducing eight loop branches to four while retaining all
+sixteen bit rounds. It introduces no new arithmetic algorithm, hardware MUL,
+operand-dependent branch/address, mutable scratch or stack growth.
+
+| Matched 4 KiB response | Baseline | Four-round candidate | Reduction |
+| --- | ---: | ---: | ---: |
+| Unsplit instruction hooks | 7,043,930 | 6,953,210 | 1.29% |
+| Fragmented instruction hooks | 7,101,085 | 7,009,501 | 1.29% |
+| Unsplit BIOS ticks, each of three samples | 373 | 367 | 1.6086% |
+| Fragmented BIOS ticks, each of three samples | 376 | 370 | 1.5957% |
+
+Both shapes save six ticks, **0.329552 seconds**, passing the predeclared
+one-percent threshold on every sample. Only the multiply group's hook count
+changes. Exact response output and encrypted outgoing packets match. K grows
+4,034 -> **4,064/4,096 bytes**, leaving **32 bytes**. Both shapes retain 34
+reads, eight outgoing records, 99 fixture callbacks and response stack low
+`0x3fc0`; the multiply frame remains 24 bytes. Every phase-table entry and
+fixed callback address is unchanged. The private runtime stays 150,016 bytes /
+293 sectors; shipping FAT and the 96/96-byte arena/context remain unchanged.
+
+Each image passes 6,234 full-width arithmetic executions in two data/stack
+layouts, five equal instruction/address traces, caller/access/stack-residue
+checks, 28 authenticated-record/hostile cases, fourteen response-credit cases
+and twenty real-loader cases. Equal-geometry forged records retain identical
+pre-verification instruction/ACK schedules within each image. Each of four
+native payloads passes three complete-memory preflight comparisons.
+
+Four read-only 4.77 MHz VM runs provide twelve samples, with baseline-first
+ordering for unsplit and candidate-first for fragmented. The private 64 KiB
+rig places the real response code/state/stack below 16 KiB and synthetic
+external transcript/dispatcher above it. BIOS disk, NIC, provider and display
+are substitutions; callback validation is common measured overhead. Every
+sample checks outgoing packets, callback ABI, transcript exhaustion and
+target CRC32. This is response-component timing, not live-provider,
+whole-turn, physical-entropy, 16 KiB boot or product acceptance.
+
+The first private composition checker wrongly required the code preceding
+the helper to remain byte-identical. An existing forward jump to the reducer
+must relocate by 30 bytes. Its failed source/log remain preserved; the
+corrected checker decodes both jump targets, then requires all other preceding
+K bytes, the full phase table and callback addresses to match. No runtime gate
+is waived and no product repair was needed.
+
+`OPT-038/comparison.json`, `REPORT.md` and `final-audit.json` bind the result,
+all checks and every native sample. At most one VM was open; every VM and the
+sleep guard closed. Product source/artifacts, unrelated changes, all 85,724
+earlier campaign files, 8,852 shipping-build files and nine symlinks remain
+preserved. The isolated composition does not regenerate cold/286 application
+references and is not a bootable product candidate. The same checkout remains
+in use; no commit or push. Overall rocks turned remains **52% (42–62%)**.
+
+### OPT-039 — Integrate the measured four-round multiplication helper
+
+- Wishes: 2 and 6, with 5 and 10 for executable space and whole-route cost.
+- Question: can the exact OPT-038 helper retain its measured component gain
+  in the fully regenerated product and pass all current floor/NIC acceptance
+  without changing trust, native-tool, ENV, memory or retry behavior?
+- Baseline: committed/pushed `ef68db1`, accepted runtime
+  `940bcd34937ffd3f6d3a60a96ba0405a40fccf174b932a045703b95931037ed7`.
+  OPT-038's selected prototype saves six ticks in both controlled shapes,
+  costs 30 bytes, and leaves 32 bytes in K. It is not yet shipping code.
+- Allowed surface: the exact body/count/comment in `core/poly1305_app.inc`,
+  canonical generated artifacts and image-bound validation, corresponding
+  current documentation and new private `OPT-039/` evidence. Preserve the full
+  prior shipping build before regeneration, all earlier evidence, optional
+  local config and unrelated changes. No new algorithm, scratch, hardware MUL,
+  provider/trust change or ABI expansion.
+- Required evidence: `make`, inspection and BASIC helpers; all current
+  final-image HTTP/2, standalone, arithmetic, hostile, lifetime, zeroization,
+  issuer, CPU/RAM/RTC and failure/recovery gates. Regenerate cold/286 and
+  application references. Compare controlled response output, work, packets,
+  memory and native timing payloads to OPT-038. Retain response/serialized
+  timing only by exact regenerated payload identity; otherwise measure again.
+  Then run read-only no-card/no-driver Retry/Restart and the nine original-speed
+  live cases across 16 KiB, 32 KiB, 286/512 KiB and seven ISA NICs. Account for
+  every owned flow, quiet interval, deadline, reuse, reconnect and returned
+  screen; close each VM and keep at most three open.
+- Exit: a fully validated product checkpoint with updated docs, or a specific
+  preserved failure requiring repair. No whole-turn speedup follows merely
+  from the component timing. Historical native repeats remain unattributed.
+  No commit or push without fresh approval.
+- Status/owner: **product integration and verification complete; commit and push approved** in this campaign
+  chat on the same checkout. The maintainer wants the measured result carried
+  into a product change, without a separate documentation-only commit. The
+  complete 8,852-file previous build is preserved before regeneration; current
+  public IPv4 certificate compatibility passes without credentials or HTTP.
+  No separate context is required for this mechanical integration. Overall
+  rocks turned **52% (42–62%)**. Publication approval and evidence are recorded
+  under `OPT-039/publication/`.
+
+#### OPT-039 product integration pause
+
+The exact selected helper is now in `core/poly1305_app.inc`. The canonical
+build, image inspection and BASIC helpers pass; regenerated runtime SHA-256
+is `679587f303b93786e1537fd867bf7781f91ca4439c3a2adca6364b90e8415f70`.
+K is byte-identical to the measured candidate at **4,064/4,096 bytes**, with
+32 bytes free. All 26 external relocations are accounted for; boot, loader,
+BASIC, drivers, non-runtime floppy bytes, 293 runtime sectors and FAT 308/309
+remain unchanged.
+
+All 21 HTTP/2 gates, 19 standalone guards, 6,234 multiplication executions,
+431 ChaCha blocks, 25,164 direct rotations, 50 tool-load failure cases and the
+six keyboard Retry scenarios pass. Both response timing payloads and all
+eight serialized 286 payloads retain exact identity, preserving the measured
+component gain without a new whole-turn speedup claim.
+
+The user requested a pause before any live VM or provider test began. The
+remaining preservation audit was interrupted with SIGINT; its original log
+and nonzero exit are retained, and no completed preservation or candidate
+binding is claimed. All owned processes are stopped and **zero VMs are open**.
+`OPT-039/pause-2026-12-03/` records cleanup, evidence hashes and precise resume
+instructions. Resume that audit under a new log, bind the candidate, then run
+the no-card/no-driver checks and full nine-case live matrix. Do not rerun or
+overwrite the completed build, offline checks or earlier evidence. Update
+product capability documentation only after live acceptance. No commit or
+push; overall rocks turned remains **52% (42–62%)**.
+
+#### OPT-039 resumed verification
+
+The maintainer requested continuation. The paused source, image and completed
+reports still match their checkpoint hashes. The resumed preservation audit
+passes for all 86,267 earlier evidence files, 8,852 previous-build files,
+592 historical-build files, nine symlinks and eleven baseline artifacts;
+unrelated changes and optional local configuration remain intact. The original
+interrupted audit is retained separately. `integration/candidate-binding.json`
+binds the product, and a fresh credential-free public check still matches the
+baked leaf on both IPv4 edges.
+
+All three read-only no-card/no-driver Retry/Restart cases pass, with all fifteen
+screens visually reviewed and their VMs closed. The nine-case live queue
+started with the 16 KiB, 32 KiB and 286/512 KiB configurations. Inspect
+`OPT-039/integration/coordinator.json` and `matrix-progress.json` before any
+continuation; do not duplicate active cases. `OPT-039/resume-01/live-start.json`
+binds the resumed checkpoint. Full live acceptance and product documentation
+updates remain pending; no commit or push, overall rocks turned **52%**.
+
+#### OPT-039 live-matrix wrap-up pause
+
+At the maintainer's wrap-up request, the verified coordinator received SIGINT
+and closed all three observers, VMs, packet captures and its sleep guard through
+normal cleanup. The global VM count is zero; the run never exceeded three VMs
+and recorded no host-observation gaps. `OPT-039/pause-02/cleanup.json` binds the
+closed queue, preserved captures and partial results. The generic queue status
+“needs diagnosis” and `KeyboardInterrupt()` exits record this requested stop;
+they are not product-failure diagnoses or successful full-case acceptance.
+
+All three floors booted and greeted. Reviewed text replies completed turns one
+and two on 16 KiB, and turns one through three on both 32 KiB and 286/512 KiB.
+The 286 completed its idle interval and had submitted turn four; its response
+was still pending when stopped. No native test was submitted. All six other
+NIC cases remain unlaunched. The source, build, offline acceptance and all
+three reviewed failure-menu cases are retained. The complete nine-case live
+matrix remains pending; restart the interrupted floor cases in a fresh
+attempt directory and preserve every file from this stopped attempt.
+
+Do not restart the old coordinator or overwrite its fixed output paths. On
+continuation, inspect the pause checkpoint and actual process state first,
+recheck source/image identity and provider compatibility as needed, and prepare
+fresh live output paths. Update product documentation after complete live
+acceptance. No commit or push; overall rocks turned **52% (42–62%)**.
+
+#### OPT-039 fresh live attempt
+
+The maintainer requested continuation. Source, image, candidate binding and
+all stopped-attempt evidence match the pause checkpoint; no prior process or
+VM was still running. A fresh credential-free public TLS check passes on both
+IPv4 edges. The earlier completed offline and failure-menu evidence remains
+bound to the unchanged image, so those checks are retained.
+
+Fresh live output is isolated under `OPT-039/integration/attempt-02/`; the
+original three partial runs and original coordinator files remain unchanged.
+`OPT-039/resume-02/` records the prior-attempt manifest and the exact harness
+path changes. Inspect the new `attempt-02/coordinator.json` and
+`attempt-02/matrix-progress.json` before continuing; do not duplicate active
+work. The nine-case queue keeps at most three VMs and closes each when done.
+Full live acceptance and current product documentation updates remain pending.
+No commit or push; overall rocks turned **52% (42–62%)**.
+
+#### OPT-039 native format review and remaining queue
+
+The 286/512 KiB and 32 KiB cases now pass their complete visual and wire gates.
+The 32 KiB case performs exactly one write, execute and read, reports the correct
+AX and hexadecimal bytes in words, and returns to input within its native
+budget. The documented timed, screenshot-bound format-mismatch review retains
+the unchanged literal-42 detector miss and the observer's `KeyboardInterrupt()`;
+functional completion passes and numeric-format compliance remains false.
+Both completed VMs are closed.
+
+Stopping that verified observer halted new launches in the original queue.
+Its 16 KiB native test and 3c503/MDA reconnect case continue uninterrupted.
+The separate `attempt-02/continuation-01/` queue starts only the five unlaunched
+NIC cases, beginning with NE1000. Both queues share the global three-VM limit.
+`resume-02/continuation-01/` preserves harness provenance, initial queue
+snapshots and the two-queue audit adaptation. Inspect both coordinators before
+continuing; do not duplicate any active case. Complete acceptance and product
+documentation updates remain pending. No commit or push; overall rocks turned
+**52% (42–62%)**.
+
+The 16 KiB native test and 3c503/MDA case subsequently pass, bringing complete
+live acceptance to four of nine cases and 17 prompted turns. The 16 KiB native
+answer uses digits and passes automatic completion. All three native scenarios
+retain exactly one write/execute/read. The original queue has retired its
+observers, owned VMs and sleep guard; its final global VM snapshot records
+the continuation queue's three live NIC cases, which remain subject to the
+final ownership/overlap audit. NE1000, WD8003E and 3c501 are running; Novell
+NE1000 and WD8003EB remain queued. Full acceptance is still pending.
+
+#### OPT-039 result — validated product integration
+
+All nine fresh live cases now pass, completing 27 prompted turns and all
+36 TLS deadline windows, with a maximum of **11.214563 seconds**. The three
+floor cases each complete exactly one write/execute/read with AX 42, bytes
+`B8 2A 00 CB` and a returned input prompt. The 16 KiB and 286 native answers
+use digits and pass automatic completion. The 32 KiB answer passes the
+documented timed word-form review; its literal-42 miss, observer interruption
+and false numeric-format compliance remain recorded.
+
+Every owned TCP attempt is accounted for, including empty 8088 preparation
+connections, reuse and bounded reconnect. The idle audit proves a full
+600-second quiet interval before each next prompt and first client payload;
+the minimum wire interval is **604.724800 seconds**. It retains two slightly
+short UTC marker spans separately, rather than treating those markers as the
+wire-quiet proof. Both coordinators are finished, every owned VM/capture/guard
+is closed, and the two-queue audit proves a global maximum of three VMs with
+no host-observation gaps. The original queue's retirement snapshot contains
+only proven live owners from the continuation queue, all subsequently closed.
+
+The earlier completed build, offline, arithmetic, hostile, recovery and
+failure-menu evidence remains bound to the unchanged canonical runtime.
+Both regenerated response timing payloads and all eight serialized 286 timing
+payloads retain exact identity; the measured six-tick component saving is now
+part of the product. K uses **4,064/4,096 bytes**, leaving 32, with no change
+to RAM, stack, read/record counts, phase sectors, runtime sectors or FAT budget.
+All 26 external relocations are accounted for. Boot, loader, BASIC helpers,
+NIC drivers and non-runtime floppy bytes remain unchanged.
+
+Current architecture, testing and build documentation now describe the
+four-round helper, current executable headroom and its measured limits.
+`product-docs-before/` preserves their prior contents; `product-docs.json`
+binds the updated documents. `integration/preservation-final.json` and
+`integration/final-audit.json` bind the final working checkpoint, prior
+86,267-file evidence set, 8,852-file previous-build snapshot, unrelated changes
+and complete acceptance. The user-stopped first live attempt remains intact
+under its separate 294-file manifest and is not counted as a complete case.
+
+No product diagnostics, trust change, new ABI or hardware-MUL timing premise
+is included. Functional emulator acceptance gives no physical entropy credit;
+broader provider-edge repetition and historical native-repeat attribution
+remain open. The maintainer approved the checkpoint commit and push with
+message `perf: unroll application Poly1305 multiplication`. The immutable
+validation reports retain their pre-publication state; `publication/` binds
+the approval/status delta and resulting commit/remote ref. Overall rocks turned
+remains **52% (rough 42–62%)**.
+
+### OPT-040 — Attribute the 8088 post-idle return path
+
+- Status: **proposed next; not started**. No VM or provider request is active.
+- Wishes: 2 and 10, with 3 and 6 for proof and phase-loading costs.
+- Question: which local proof, loading or state-restoration work dominates
+  the interval between a post-idle submission and the first authenticated
+  request, and which bounded product change offers the largest measured gain?
+- Baseline: OPT-039's accepted runtime
+  `679587f303b93786e1537fd867bf7781f91ca4439c3a2adca6364b90e8415f70`,
+  its nine accepted captures, 27 submitted turns and reviewed return screens.
+  K has 32 executable bytes free. OPT-037 found roughly four to five minutes
+  before the first post-idle request on the earlier 8088 image; refresh that
+  observation against this accepted image before treating it as current.
+- First pass: use the saved captures/events and exact emitted source to
+  separate transport/deadline windows from offline proof, phase loading and
+  application restoration. Finished is not the 8088 credential-unlock boundary.
+  Where ciphertext cannot separate components, identify the minimum isolated
+  target timing needed; do not infer CPU costs from wire gaps alone.
+- Allowed measurement surface: this ledger and new private `OPT-040/` evidence.
+  Keep shipping source/artifacts, trust, config and earlier evidence read-only.
+  Begin without new provider calls or VMs. Any later target measurement must
+  have a bounded, image-bound plan and retain the three-VM limit and cleanup.
+- Exit: a ranked time/code/RAM/read tradeoff and one concrete implementation
+  candidate, or a specific missing measurement. Carry useful measurements into
+  the next validated product change under the existing checkpoint policy.
+  Earlier native repeats remain unattributed; overall rocks turned stays
+  **52% (rough 42–62%)** until new investigation is completed.
