@@ -146,6 +146,12 @@ VM's PID and endpoint observations; require empty payloads, clean closes and
 the expected ordering for preparation. An unexplained extra attempt fails the
 case. The 286 route has no such preparation connection.
 
+Apply record-size checks to the same complete set of PID/endpoint-bound TLS
+connections. A broad capture can end during another VM's handshake; retain
+that broad result, then validate every record on every owned connection
+separately. Never drop a failed owned flow or an unexplained extra attempt.
+Preserve both reports and their capture/ownership hashes.
+
 If the native-program oracle misses a correct result because the model spells
 out the numbers, preserve the automatic result and record the format mismatch.
 Only after reviewing the complete result and returned input prompt may the
@@ -228,11 +234,16 @@ records the wrapper-removal instruction/reference audit. The
 [ROL7 integration record](optimization-campaign.md#opt-034--integrate-the-measured-application-rol7-specialization)
 records that helper's independent validation. The
 [four-round multiplication integration](optimization-campaign.md#opt-039--integrate-the-measured-four-round-multiplication-helper)
-binds the current emitted image, matched response/timing payloads and full
-exact-floor live matrix. Its additional 30 executable bytes retain the measured
-373 -> 367 unsplit and 376 -> 370 fragmented BIOS-tick results for the controlled
-4 KiB response component, with the same 34 reads and eight outgoing records.
-This component gain does not establish whole-turn or provider latency.
+records the emitted image, matched response/timing payloads and full
+exact-floor live matrix at that integration. Its additional 30 executable
+bytes produced the measured 373 -> 367 unsplit and 376 -> 370 fragmented
+BIOS-tick results for the controlled 4 KiB response component, with the same
+34 reads and eight outgoing records. The resident TCP reset change leaves K
+untouched but changes the complete response fixture; the earlier payload
+identity and timing results remain historical evidence. Reassemble and
+remeasure the current complete response before claiming identical payloads
+or retained timings. These component measurements do not establish whole-turn
+or provider latency.
 
 The 286 product directory contains the module/controller KATs. Its aggregate
 serialized exact-floor timing gate is:
@@ -383,6 +394,22 @@ the clean ordered four-flow capture described above.
 
 ## Validation recipes
 
+- **Validated TCP reset retirement**: after the canonical build, run
+  `python3 tools/check-tcp-reset.py --json-out build/ibm_pc_5150/tcp-reset.json` and
+  `python3 tools/crypto-bench/tls13-product/http2/check_h2_reset_retirement.py`.
+  The first executes emitted parsing, checksum, receive and send paths with
+  exactly 16 KiB mapped: malformed and wrong-endpoint/sequence resets must
+  leave the connection active and received bytes unchanged, including repeated
+  parsing. Valid resets retire the local-port selector; normal silence still
+  waits 512 ticks. Exercise the unchanged 3c501 fallback and actual TLS cursor
+  through its ACK sender, plus control/data sends, driver failures and the
+  declared TCP payload limit. The second runs actual reset ingress and TLS
+  retirement through human retry, exhaustion and a native continuation after
+  a completed write. Require cleared keys/IVs/sequences, at most one human
+  replay, no replay after native effects, and unchanged stack and phase-read
+  costs. Synthetic packet arrivals and BIOS-tick leaves establish behavior;
+  isolated original-speed BIOS timing and the three-floor/seven-NIC live
+  reuse/reconnect matrix are required for timing and product acceptance.
 - **TLS sender bounds**: `python3 tools/check-tls13-send-bounds.py` executes
   the emitted TLS sealer and resident TCP framing with exactly 16 KiB mapped.
   The 436-byte plaintext limit leaves room for the TLS and network headers
@@ -390,6 +417,10 @@ the clean ordered four-flow capture described above.
   emitted records, checks the adjacent code/configuration, and rejects larger
   plaintext before transmission without advancing the sequence. The allocated
   plaintext buffer remains 440 bytes, preserving existing RAM/ENV offsets.
+  Closed connections and driver failures must emit no successful status
+  publication or advance the TLS sequence. Successful transmission may publish
+  only the existing connected-status byte; the complete handoff contents must
+  remain unchanged from their connected-entry state.
   `make` runs this gate; its mocked NIC transmit leaf is not a live NIC test.
 - **Chat receive and recovery**: `python3 tools/check-tls13-chat-recovery.py`
   executes the emitted response parser, tool phase and context mirror.

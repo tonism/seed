@@ -2,25 +2,30 @@ ne_transmit_tcp_ack:
     mov al, 0x10
 ne_transmit_tcp_flags:
     xor cx, cx
-    mov si, tcp_remote_ack
+ne_transmit_tcp_frame:
+    ; A reset may be consumed by a driver's pre-receive fallback. Refuse
+    ; every control/data send once its local-port selector is closed.
+    call tcp_check_connected
+    jc .done
+    ; CX=0 control frames never dereference the caller's payload SI.
     call build_tcp_segment_frame
-
     mov si, ne_tx_frame
     call [nic_vt_transmit]
     jc .done
-    mov byte [handoff_addr + handoff_net_status], net_status_tcp_connected
+    jmp ne_tcp_frame_sent
 .done:
     ret
+%if ($-$$) > 0x03bf
+%error "TCP frame sender reaches the fixed payload callback"
+%endif
+times 0x03bf-($-$$) db 0
 
 tcp_send_payload:
     cmp cx, tcp_payload_max_len
     ja .failed
     push cx
     mov al, 0x18
-    call build_tcp_segment_frame
-
-    mov si, ne_tx_frame
-    call [nic_vt_transmit]
+    call ne_transmit_tcp_frame
     pop cx
     jc .done
     mov di, tcp_local_seq
@@ -31,6 +36,14 @@ tcp_send_payload:
 .failed:
     mov al, net_error_tcp
     jmp net_fail_al
+
+ne_tcp_frame_sent:
+    mov byte [handoff_addr + handoff_net_status], net_status_tcp_connected
+    ret
+%if ($-$$) > 0x03e2
+%error "TCP payload sender reaches the fixed frame-builder callback"
+%endif
+times 0x03e2-($-$$) db 0
 
 build_tcp_segment_frame:
     mov dl, al
@@ -126,49 +139,53 @@ build_tcp_segment_frame:
     ret
 
 write_ipv4_checksum:
+    call compute_ipv4_checksum
+    mov [ne_tx_frame + eth_header_len + 10], bx
+    ret
+
+compute_ipv4_checksum:
     mov si, ne_tx_frame + eth_header_len
     xor bx, bx
-    xor dx, dx
     mov cx, ipv4_header_len / 2
 .sum:
     lodsw
     add bx, ax
-    adc dx, 0
-    loop .sum
-    add bx, dx
     adc bx, 0
+    loop .sum
     not bx
-    mov [ne_tx_frame + eth_header_len + 10], bx
     ret
 
 write_tcp_checksum:
-    xor bx, bx
-    xor dx, dx
-    add bx, [handoff_addr + handoff_ip_addr]
-    adc dx, 0
-    add bx, [handoff_addr + handoff_ip_addr + 2]
-    adc dx, 0
-    add bx, [tcp_target_ip]
-    adc dx, 0
-    add bx, [tcp_target_ip + 2]
-    adc dx, 0
-    add bh, 6
-    adc dx, 0
+    call compute_tcp_checksum
+    mov [ne_tx_frame + tcp_offset + 16], bx
+    ret
+
+compute_tcp_checksum:
+    mov bx, 0x0600                    ; protocol term in the byte-swapped sum
+    ; TX already contains the same endpoint addresses. RX reset validation
+    ; has matched both addresses before this shared checksum leaf is called.
+    mov si, ne_tx_frame + eth_header_len + 12
+    mov cx, 4
+.addresses:
+    lodsw
+    add bx, ax
+    adc bx, 0
+    loop .addresses
     mov ax, bp
     add ax, 20
     xchg al, ah
     add bx, ax
-    adc dx, 0
+    adc bx, 0
     mov si, ne_tx_frame + tcp_offset
     mov cx, bp
     add cx, 20
     push cx
     shr cx, 1
 .tcp_word:
-    jcxz .tcp_words_done
+    ; Every caller proves a TCP header of at least twenty bytes.
     lodsw
     add bx, ax
-    adc dx, 0
+    adc bx, 0
     loop .tcp_word
 .tcp_words_done:
     pop cx
@@ -177,13 +194,37 @@ write_tcp_checksum:
     lodsb
     xor ah, ah
     add bx, ax
-    adc dx, 0
-.fold:
-    add bx, dx
     adc bx, 0
+.fold:
     not bx
-    mov [ne_tx_frame + tcp_offset + 16], bx
     ret
+
+; AX is payload length; BX is TCP header length. Check the original packet
+; sums without changing any received byte. POP/RET preserve the zero flag.
+tcp_validate_reset_checksums:
+    push bp
+    xchg ax, bp                      ; AX is dead; saved BP is restored below
+    add bp, bx
+    sub bp, 20
+    call compute_ipv4_checksum
+    or bx, bx
+    jnz .done
+    call compute_tcp_checksum
+    or bx, bx
+.done:
+    pop bp
+    ret
+
+; Local port zero already means that no connection is active. The parser
+; publishes it only after endpoint, sequence, bounds and checksums pass.
+tcp_check_connected:
+    cmp word [tcp_source_port_word], 1
+    ret
+
+%if ($-$$) > 0x04da
+%error "reset helpers reach the fixed sequence callback"
+%endif
+times 0x04da-($-$$) db 0
 
 tcp_add_cx_to_seq:
     add [di + 3], cl
@@ -195,4 +236,5 @@ tcp_add_cx_to_seq:
 net_fail_al:
     mov [handoff_addr + handoff_net_error], al
     stc
+.done:
     ret

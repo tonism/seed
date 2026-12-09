@@ -434,6 +434,52 @@ binds the evidence and preservation audit. Physical entropy characterization,
 broader provider-edge repetition and historical native-repeat attribution
 remain open. The runtime splash number is unchanged.
 
+The resident transport now retires a validated TCP reset promptly. Endpoint,
+exact expected sequence, packet bounds, nonfragmented IPv4 flags and both
+checksums must match before the existing local-port selector is cleared.
+Every control/data sender rejects that closed selector, including the actual
+TLS cursor after the unchanged 3c501 pre-receive fallback. Invalid resets leave
+received bytes and the connection unchanged. Existing TLS key retirement,
+one human retry and no replay after native effects remain in force.
+
+Three isolated original-speed 16 KiB ROM BASIC samples improve from 512 to
+one BIOS wait each, saving 511 ticks / 28.066880 seconds in this failed-receive
+component. The silence control remains 512 ticks. Live post-idle wire gaps
+are observational and include host, provider and transport effects; no
+whole-turn or calibrated live CPU improvement follows from those gaps.
+
+All nonresident bytes remain identical to the accepted baseline, including
+the original 455-byte response owner and K at 4,064/4,096 bytes. Fixed callbacks,
+RAM, phase reads, 293 runtime sectors, FAT 308/309 and eight NIC files remain
+unchanged. Canonical build, inspection and BASIC generation pass, along with
+21 HTTP/2 gates, 19 standalone guards, 50 tool-load failure cases, the expanded
+45-case sender guard and the reset/parser/fallback/retirement matrices. All
+eight serialized 286 timing payloads retain exact identity.
+
+Nine original-speed live cases complete 27 prompted turns across the three
+CPU/RAM floors and all seven ISA NIC profiles. All 36 TLS windows pass, with
+a maximum of 11.225239 seconds. Every owned connection, reuse, full
+600-second quiet interval and bounded reconnect is accounted for. Each floor
+completes exactly one native write/execute/read with AX 42 and `B8 2A 00 CB`.
+The 32 KiB answer uses decimal words for the correct values; its timed manual
+review proves functional completion while preserving the literal-number miss
+and numeric-format failure. Three read-only no-card/no-driver Retry/Restart
+cases pass, with all 15 screens reviewed. All VMs are closed; overlap never
+exceeds three.
+
+Across the seven 16 KiB captures, the observed reset-to-preparation median is
+32.555545 -> 5.889772 seconds (current range 4.463665–6.057828). These host
+intervals support the direction of the controlled receiver result; they are
+not paired CPU measurements or whole-turn claims.
+
+The [reset-retirement integration](optimization-campaign.md#opt-041--end-a-failed-receive-promptly-on-a-validated-tcp-reset)
+binds current acceptance and all preserved partial attempts. Broad captures
+that include unfinished connections from other VMs retain their original
+results; complete PID/endpoint-bound record checks cover every owned TLS flow.
+Physical entropy characterization, broader provider-edge repetition and
+historical native-repeat attribution remain open. The runtime splash number
+is unchanged.
+
 ## Forward-looking ideas
 
 Not yet built. Completed untagged Build 12 items are no longer listed here;

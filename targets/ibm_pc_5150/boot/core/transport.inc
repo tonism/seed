@@ -1,12 +1,18 @@
 tcp_receive_payload:
     ; Keep this distinct from dhcp_rx_frame_len, which enables the DHCP prefix filter.
-    mov word [ne_rx_read_limit], tcp_payload_read_len
-    mov word [dhcp_wait_count], tcp_payload_wait_count
+%if tcp_payload_read_len != tcp_payload_wait_count
+%error "shared receive initializer requires the same read/wait bounds"
+%endif
+    mov ax, tcp_payload_read_len
+    mov [ne_rx_read_limit], ax
+    mov [dhcp_wait_count], ax
 .poll:
+    call tcp_check_connected
+    jc .failed
     call [nic_vt_receive]
     jc .failed
-    cmp word [ne_rx_sample_count], 0
-    je .wait
+    mov cx, [ne_rx_sample_count]
+    jcxz .wait
     call parse_tcp_payload
     jnc .done
     call [nic_vt_rx_fallback]
@@ -19,5 +25,4 @@ tcp_receive_payload:
 .failed:
     mov al, net_error_tcp
     jmp net_fail_al
-.done:
-    ret
+.done equ net_fail_al.done

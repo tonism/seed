@@ -484,6 +484,17 @@ The same resident TCP/NIC callbacks serve both TLS routes. The current provider
 and hostname are fixed to OpenAI; alternate `AGENTS.CFG` entries do not select
 an alternate security path.
 
+The shared resident TCP path retires a reset only after it matches both IP
+addresses and ports, the exact next expected sequence, complete header and
+capture bounds, nonfragmented IPv4 flags, and valid IP/TCP checksums. It clears
+the existing local-port selector without changing received bytes or publishing
+payload. The receive loop notices that closed selector promptly; ACK, FIN,
+RST and payload send paths also refuse it before building a frame. This covers
+resets consumed by a driver's pre-receive fallback. Existing TLS failure
+handling then clears the live capability and key material and applies the same
+one-human-retry/no-tool-replay rule. Ordinary silence retains the 512-tick wait.
+No extra retained RAM, phase loads, runtime sectors or fixed callbacks are used.
+
 Both routes use the [HTTP/2 application transport](http2.md). The same
 bounded journals accept full legal TLS records at the 16 KiB floor; a provider
 record larger than 2,048 bytes no longer requires extra RAM or a reconnect.
