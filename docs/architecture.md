@@ -656,6 +656,13 @@ The date is trusted image provenance, not a target-time check: the 8088 has no
 trusted runtime clock. Leaf rotation or the image object's validity end
 requires a refreshed trusted image.
 
+The authentication phase carries immutable width-4 tables for P-256 G and
+the exact image-pinned leaf point. It copies them into the existing public-table
+scratch before strict DER and ECDSA verification. A separate offline generator
+and independent word-based Jacobian checks bind every table point to the
+immutable point/SPKI assets. Auth-only specialization fits both tables inside
+the existing phase slot; runtime trust needs no host helper or writable media.
+
 The exact-floor route must put fresh client Finished on the wire before the
 provider's handshake close, then authenticate the fresh H2 SETTINGS/ACK and
 ticket on that connection. The final resumed connection offers no early data;

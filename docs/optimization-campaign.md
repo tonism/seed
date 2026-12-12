@@ -1,6 +1,55 @@
 # Seed Optimization Campaign
 
-## Accepted product checkpoint: OPT-041 validated TCP reset retirement
+## Accepted product checkpoint: OPT-043 immutable authentication tables
+
+OPT-043 is integrated and fully verified. Three matched original-speed samples
+reduce the complete 8088 auth worker from 965 to 864 BIOS ticks: **5.547466
+seconds / 10.466%**, with an 80-byte smaller image and no extra RAM, reads or
+sectors. This is a worker result, not a whole-turn performance claim.
+
+Canonical/offline gates, the reviewed three-floor/seven-NIC live matrix,
+native tools, reuse/reconnect and read-only failure menus pass. All VMs are
+closed. The detailed implementation result and bound evidence are recorded
+under OPT-043 below. The maintainer has authorized committing and pushing this
+validated checkpoint. Overall rocks turned remains **54% (rough 44–64%)**.
+
+## Next recommended spike: OPT-044 authentication squaring tradeoff
+
+Proposed, not started. Refresh the squaring attribution on the OPT-043 worker,
+then measure whether an auth-only specialization improves the complete worker
+within its existing 13-sector slot and scratch contract. The accepted baseline
+is 864 BIOS ticks and 6,512 bytes, leaving 144 bytes in that slot. Prove carry,
+boundary and alias correctness independently before matched original-speed
+timing; retain generic P-256, trust, rejection and clearing behavior. No saving
+is claimed until the full-worker result and time/space tradeoff are measured.
+
+## Preceding measurement: OPT-042
+
+The reconnect-cost measurement selected **OPT-043: immutable public tables in
+the 8088 authentication worker**, using space from auth-only removal of
+unreachable routines. The baseline compact auth/CertificateVerify worker took
+965 BIOS ticks / 53.003012 seconds on the original-speed 16 KiB ROM BASIC
+fixture. Its two public-table constructions each took 50 ticks, or 100 ticks /
+5.492540 seconds combined. OPT-042 identified replaceable work; OPT-043 below
+now records the net saving, including replacement copy/setup and matched
+complete-worker timing.
+
+Conservative export reachability finds 415 bytes of unused named routines in
+the auth module. Together with its existing 64-byte padding and 163 bytes of
+table code to replace, that leaves 130 bytes for copy/setup after adding the
+512-byte tables in the same 13-sector slot. No new retained RAM or phase reads
+are proposed. Generic P-256 and 286 users must remain unchanged.
+
+The exact composed proof, retained KeyGen/FO payloads, current nine accepted
+captures and all nine new isolated timing checks pass. The sole new VM is
+closed; no provider call was made. `OPT-042/final-audit.json` binds the evidence
+and preservation checks. Shipping product bytes at that checkpoint remain
+OPT-041; the subsequently authorized OPT-043 implementation is recorded below.
+No documentation-only checkpoint is requested.
+Overall rocks turned is **54% (rough 44–64%)**, counting the new table timing
+and code-space feasibility question, not an unimplemented product gain.
+
+## Previous committed checkpoint: OPT-041 validated TCP reset retirement
 
 The shared resident transport now retires a fully validated TCP reset promptly
 and rejects all control/data sends on the closed connection. Both endpoints,
@@ -59,8 +108,8 @@ The maintainer approved committing and pushing this checkpoint after reviewing
 its validation. The final audit retains pre-commit HEAD `0e19569` and the
 validated documentation snapshot; `OPT-041/publication/` binds that snapshot,
 this approval/status update and the resulting commit and push. Overall rocks
-turned remains **52% (rough 42–62%)**. OPT-042's proposed measurement of the
-remaining reconnect costs is recorded below; it has not started.
+turned at acceptance was **52% (rough 42–62%)**. OPT-042's completed
+measurement and its proposed OPT-043 follow-up are recorded below.
 
 ## Previous committed checkpoint: OPT-039 four-round multiplication
 
@@ -937,10 +986,10 @@ merely that one spike ran.
 | --- | --- | --- | --- |
 | 1. 8088 handshake margin | partially solved | seven-NIC matrix worst 11.2196 s; matched 3c503 13.7220 -> 11.2317 s; under-12 target observed | OPT-002 committed as `de9cf53` |
 | 2. 8088 dialogue loop | partially solved | OPT-034 retains the measured 373/376-tick response components; OPT-039 reaches 367/370 ticks, a further 1.61% / 1.60% saving | OPT-041 integrates validated-reset retirement: 512 -> 1 BIOS wait, 511 ticks / 28.066880 s saved in that failed-receive component; full live acceptance passes, with no whole-dialogue claim |
-| 3. 8088 offline proof | partially solved | OPT-022 FO: 415 -> 334 BIOS ticks; OPT-024 KeyGen: 417 -> 332 ticks, 22.9039 -> 18.2352 s, same sector/RAM/read budgets | OPT-022/024 committed as `29bca48`; P-256 and remaining Keccak costs remain open; no whole-route speed claim |
+| 3. 8088 offline proof | partially solved | OPT-022 FO: 415 -> 334 BIOS ticks; OPT-024 KeyGen: 417 -> 332 ticks; OPT-043 auth: 965 -> 864 ticks, 5.547466 s / 10.466% saved, same sector/RAM/read budgets | OPT-043 integrates immutable public tables and shrinks the worker by 80 bytes; OPT-044 proposes measuring the remaining squaring tradeoff on this worker; no whole-route gain is claimed |
 | 4. Floppy capacity | backlog | 308/309 FAT sectors remain allocated; K uses 4,064 bytes but retains eight loaded sectors inside its fixed fifteen-sector file slot | OPT-032 recovers executable headroom only; no FAT-sector saving |
-| 5. 16 KiB memory/executable space | partially solved | OPT-032 recovers 77 K executable bytes, 4,096 -> 4,019; user arena/context remains 96/96 B and RAM/stack/load bounds are unchanged | The selected ROL7 and four-round multiplication changes consume 15 and 30 bytes, leaving 32; the larger ROL12 unroll remains unselected |
-| 6. Interactive floppy activity | partially solved | OPT-027 controlled responses reach 34 reads from 146 unsplit / 162 fragmented; same RAM/FAT allocation and outgoing-record count | Functional live acceptance retained through OPT-041; no whole-turn floppy-free or elapsed-time claim |
+| 5. 16 KiB memory/executable space | partially solved | OPT-032 recovers 77 K executable bytes, 4,096 -> 4,019; user arena/context remains 96/96 B and RAM/stack/load bounds are unchanged | The selected ROL7 and four-round multiplication changes leave 32 executable bytes in K; OPT-043 separately recovers 80 auth-worker bytes within the same 13-sector slot, leaving 144; the larger ROL12 unroll remains unselected |
+| 6. Interactive floppy activity | partially solved | OPT-027 controlled responses reach 34 reads from 146 unsplit / 162 fragmented; same RAM/FAT allocation and outgoing-record count | Functional live acceptance retained through OPT-043; no whole-turn floppy-free or elapsed-time claim |
 | 8. Conforming hybrid TLS on 8088 | backlog | ~45.75 s X25519 blocker | — |
 | 9. 8088 freshness/rotation | backlog | image refresh restores the exact leaf and bounded WE1/YE2 compatibility; general 8088 on-target freshness/rotation remains open | OPT-003 operational evidence and OPT-031 dual-issuer repair |
 | 10. Whole-system Pareto audit | partially solved | OPT-009/010 receiver/overlay bounds and OPT-011/012 codec work reconciled with OPT-013 cache reconstruction: 509 named preserved bytes, 414-B component, 8-B stack; existing loader schedule still exceeds 16 KiB | OPT-013 audit complete; broader audit remains open |
@@ -1033,6 +1082,17 @@ does not count the measured multiplication avenue a second time.
 OPT-040/041 attribute and remove the validated-reset wait within the already
 explored dialogue path. The estimate remains **52% explored (rough 42–62%)**;
 implementation acceptance does not count the same avenue again.
+
+After OPT-042's original-speed authentication/table timing and auth-specific
+reachability/space audit, the estimate is **54% explored (rough 44–64%)**. This
+closes the newly bounded immutable-public-table cost and feasibility question.
+The refreshed instruction profile is not counted twice. Net candidate timing
+and implementation were still open at that measurement checkpoint.
+
+OPT-043 now integrates the tables and validates their complete-worker saving,
+fixed space/RAM/read contracts and full live matrix. The estimate remains
+**54% explored (rough 44–64%)**. Wider proof/loading/memory/security questions
+remain open; the proposed OPT-044 squaring experiment has not started.
 
 ## Selection policy
 
@@ -6765,12 +6825,13 @@ The maintainer approved committing and pushing this checkpoint after reviewing
 its validation. The final audit retains pre-commit HEAD `0e19569` and the
 validated documentation snapshot; `OPT-041/publication/` binds that snapshot,
 this approval/status update and the resulting commit and push. Overall rocks
-turned remains **52% (rough 42–62%)**. OPT-042's proposed measurement of the
-remaining reconnect costs is recorded below; it has not started.
+turned at acceptance was **52% (rough 42–62%)**. OPT-042's completed
+measurement and its proposed OPT-043 follow-up are recorded below.
 
 ### OPT-042 — Isolate the remaining reconnect preparation and proof costs
 
-- Status: **proposed next; not started**. No VM or provider request is active.
+- Status: **measurement complete**. Current-image attribution and isolated
+  target timing select OPT-043 below; no product change was made.
 - Wishes: 2, 3, 6 and 10; preserve all TLS, RAM, media and NIC contracts.
 - Question: which local cryptographic, phase-loading or restoration component
   dominates the remaining 8088 post-idle return path, and which bounded product
@@ -6797,5 +6858,157 @@ remaining reconnect costs is recorded below; it has not started.
   by subtracting unrelated wire intervals or shorten normal response waits.
   Carry useful measurements into the next validated product change; no
   documentation-only commit. Historical native repeats remain unattributed.
-  Overall rocks turned remains **52% (rough 42–62%)** until new investigation
-  is completed.
+  Entry coverage was **52% (rough 42–62%)**; the completed result below advances
+  the newly examined table-cost and space-feasibility question.
+
+#### OPT-042 result — bound auth-table work and its code-space tradeoff
+
+The exact current RAM-only composition passes with 19,597,357 fresh and
+9,657,108 resumed instruction hooks. Fresh auth accounts for 9,940,104; KeyGen
+and full FO account for about 4.67 M and 4.60 M in both paths. These are counts,
+not elapsed-time shares. All executed CPU accesses remain below 16 KiB. The
+fixture executes 53 fresh / 39 resumed sectors and requests 56 / 42 including
+the final three-sector owner, whose execution lies outside the fixture. Loads
+are host copies; initial/deferred phase work, final restoration, post-proof
+liveness and real BIOS/NIC/IRQ/disk duration remain outside that measurement.
+
+KeyGen and FO retain their earlier original-speed 16 KiB timings only after
+reassembling and comparing the **entire measured payload**, not just the worker:
+332 ticks / 18.235233 s and 334 ticks / 18.345084 s respectively. The accepted
+current nine captures and 27 turns are rebound to their unchanged wire, event,
+gate, connection-accounting and emitted-phase hashes. The seven 16 KiB
+post-idle submission-to-first-request intervals remain 283.177–287.657 s,
+median 287.175523 s. Wire gaps include provider, disk, transport, emulation and
+host scheduling; no residual CPU cost is assigned by subtracting isolated
+timings. Record-shape markers do not identify the credential-unlock boundary.
+
+One private, network-disabled, host-read-only 4.77 MHz 8088 / exactly 16 KiB
+ROM BASIC VM runs three interleaved full compact-auth, generator-table and
+pinned-leaf-table samples. Every triple is **965 / 50 / 50 BIOS ticks**, or
+**53.003012 / 2.746270 / 2.746270 seconds**. Verification status, unchanged input,
+retained-state guards and stack return pass. Both public tables match an
+independent affine-arithmetic oracle byte for byte. Serial output and BASIC /
+completed screenshots are reviewed. The VM and sleep guard close; maximum
+overlap is one. No credential, provider request or physical entropy claim is
+involved. The sandbox profiler termination and initial wrapper assembly failure
+remain separate from successful evidence.
+
+The first final-audit attempt is retained as well: 86Box omitted explicit
+network-none and B-drive write-protect fields when saving its config. Launch
+settings, unchanged CPU/RAM/dynarec fields, unchanged 0444 image and refused
+host write-open are bound separately. The guest write-protect bit was requested
+but not independently probed; this timing fixture does not supply a new guest
+media-protection acceptance result.
+
+The two table constructions account for 100 ticks / 5.492540 s, about 10.36% of
+the measured auth worker. This is not yet a saving: replacement copy/setup and
+complete-worker before/after timing are required. The compact auth worker is
+also not the entire certificate/trust or reconnect path.
+
+A conservative CFG from all three callable auth exports, following both
+conditional branches and rejecting unresolved indirect control flow, finds
+**415 bytes of complete unreachable named routines**. The current image is
+6,592 B in a 6,656 B slot. Removing those auth-only routines and replacing the
+128-byte table builder plus 35-byte saver makes room for 512 bytes of immutable
+tables, leaving **130 bytes** for copy/setup and possible alignment/branch
+growth. Point-conversion/setup savings and further dead code are not credited.
+This is a source-range budget, not an assembled candidate. Generic ECDHE and
+other P-256 users must retain their current routines.
+
+Ranked next work: (1) immutable auth tables with the existing public-table RAM
+and phase schedule; (2) specialized squaring, observed in 1,819 of 3,356 field
+calls but with no measured net gain and a larger arithmetic proof burden;
+(3) further KeyGen/FO work within the existing fixed-work and slot contracts;
+(4) a matched target fixture for disk/loading/restoration before changing that
+schedule. Multiply counts and wire gaps are not speedup evidence.
+
+`OPT-042/REPORT.md`, `result.json`, `next-spike.json` and `final-audit.json`
+bind the result to the published OPT-041 runtime. All **126,927 earlier campaign
+files**, **8,853 shipping artifacts**, **713 protected checkout files** other
+than this allowed ledger update, and **nine symlinks** remain unchanged. The
+index and HEAD are unchanged; all VMs are closed. Overall rocks turned is
+**54% (rough 44–64%)**. No product implementation, commit or push occurred.
+
+### OPT-043 — Replace auth public-table construction within the existing slot
+
+- Status: **implemented and fully verified; commit and push authorized**.
+  OPT-042 is carried into this coherent product change. The validated snapshot
+  and subsequent publication record remain separate evidence.
+- Wishes: 3, 5 and 10; preserve all TLS, RAM, media and NIC contracts.
+- Question: can immutable width-4 G and exact pinned-leaf Q tables remove most
+  of the measured 100-tick construction cost within the current 13-sector auth
+  slot, with no new retained RAM, reads or trust assumptions?
+- Candidate: auth-only guards for the proven unused routines, independently
+  verified immutable tables bound to the existing point/SPKI assets, and copies
+  into the existing public-table scratch. Keep verification arithmetic, strict
+  DER, rejection, status-last publication, capsule and zeroization unchanged.
+  Preserve generic P-256 and the conforming 286 path.
+- Gate before integration: exact assembled size/fixed callbacks; independent
+  table oracle and valid/tampered signature, DER and pin-binding cases; full
+  scratch/input/capsule bounds and scrub checks; matched original-speed 16 KiB
+  complete-worker timing with both baseline and candidate emitted payloads.
+- Product acceptance: canonical build/inspect/BASIC and all current TLS 1.3
+  offline gates, exact composed RAM-only path, retained serialized 286 payload
+  identity or renewed timing where needed, then the three-floor/seven-NIC live
+  first-response/reuse/reconnect and native-tool matrix plus relevant read-only
+  failure paths. At most three VMs globally; close every owner. No product win
+  or whole-turn claim before that evidence; no commit/push without maintainer
+  authorization.
+
+#### OPT-043 result — immutable tables within the existing product slot
+
+The 8088 authentication worker now copies immutable width-4 G and exact
+pinned-leaf Q tables into its existing scratch instead of constructing them.
+Independent affine generation and word-based Jacobian checking bind every
+point to the unchanged public pin/SPKI assets. Auth-only guards omit unused
+routines while generic P-256 and every other product phase remain identical.
+
+Matched original-speed 16 KiB ROM BASIC samples improve from **965 to 864 BIOS
+ticks** in all three repeats: **101 ticks / 5.547466 seconds / 10.466%** in the
+complete authentication worker, including replacement copy/setup. Both exact
+payloads use identical wrappers, confirm guest write-protect error 03 and
+host read-only media, preserve guards and return correctly. This is an isolated
+worker gain, not a complete trust/reconnect or whole-turn claim.
+
+The compact worker is **6,512 B**, 80 B smaller, within the same 13-sector
+slot. All other runtime bytes, boot/BASIC helpers, eight driver files and
+non-runtime floppy bytes are identical. Scratch remains `0x0700..0x0fb6`;
+no retained RAM, phase reads or sectors are added. K stays **4,064/4,096 B**,
+the response owner 455 B, core 293 sectors and FAT 308/309. The runtime SHA-256
+is `f2cc5c6737dc3912178a3067cf4647deb5a302b0e4666523d89172779a07af93`.
+
+Canonical build/inspection/BASIC, **21 HTTP/2 gates**, **19 standalone guards**,
+50 tool-load failure cases, the existing sender/reset matrices, 6,234 multiply
+executions and 431 ChaCha block vectors pass. Historical, synthetic and compact
+live auth variants pass independent table, strict DER, signature, guard and
+clearing checks. Eighteen static table/pin corruptions and two representative
+damaged-table execution cases reject cleanly. All eight serialized 286 timing
+payloads retain exact identity. Current credential-free provider checks match
+the unchanged leaf on both resolved IPv4 endpoints.
+
+Nine original-speed live cases complete **27 prompted turns** across the
+three CPU/RAM floors and all seven ISA NIC profiles. All **36 TLS windows**
+pass; the maximum is **11.225195 seconds**. Every owned connection,
+reuse, full 600-second quiet interval and bounded reconnect is accounted for.
+Each floor completes exactly one native write/execute/read with AX 42 and
+`B8 2A 00 CB`. Three read-only no-card/no-driver Retry/Restart cases pass,
+with all 15 screens reviewed. All VMs close; overlap never exceeds three.
+
+The native answer in ne2k8-32k uses decimal words for the correct
+values. Timed manual review proves functional completion while preserving
+the literal-number detector miss and numeric-format noncompliance.
+
+`OPT-043/integration/final-audit.json` binds the final source/image, offline
+and live checks, target timing, visual reviews, idle/queue audits, documents
+and preservation. OPT-042's measurement is carried into this product change.
+The same checkout, optional local config, unrelated changes, earlier campaign
+evidence and the original shipping snapshot are preserved. The final audit
+retains the pre-commit HEAD and validated documentation snapshot. The maintainer
+subsequently authorized committing and pushing this checkpoint;
+`OPT-043/publication/` binds that snapshot, the approval/status updates and the
+resulting commit and push.
+
+Functional emulator acceptance gives no physical entropy credit or broader
+provider-edge guarantee. Historical native repeats remain unattributed.
+Overall rocks turned remains **54% (rough 44–64%)**: implementation does not
+count the already measured table-cost question a second time.

@@ -109,6 +109,7 @@ def live_fixture() -> tuple[bytes, bytes, tuple[int, int], bytes]:
 
 
 def addresses(image: bytes, listing: list[str]) -> dict[str, int]:
+    auth.immutable_tables_gate(image, listing)
     result = auth.image_addresses(listing)
     table = struct.unpack("<5H", image[:10])
     expected = (

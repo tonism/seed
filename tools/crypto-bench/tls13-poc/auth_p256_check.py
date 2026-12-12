@@ -39,6 +39,7 @@ ROOT = HERE.parents[2]
 CHECKER = Path(__file__).resolve()
 SOURCE = HERE / "auth_p256_overlay.asm"
 PINS = HERE / "auth_p256_pins.inc"
+TABLES = HERE / "auth_p256_tables.inc"
 LAYOUT = HERE / "layout.inc"
 P256 = ROOT / "targets/ibm_pc_5150/boot/core/p256.inc"
 ORACLE_SOURCE = (
@@ -635,6 +636,39 @@ def image_addresses(listing: list[str]) -> dict[str, int]:
     result["auth_p256_code_end"] = result["p256_prime"]
     result.update(EXTERNAL)
     return result
+
+
+def immutable_tables_gate(image: bytes, listing: list[str]) -> dict[str, Any]:
+    """Check emitted tables with the independent word-based Jacobian oracle.
+
+    The generator uses affine Python arithmetic. This gate binds every emitted
+    point to the image's exact pin and SPKI, including historical/test variants.
+    """
+    def field(name: str, endian: str) -> int:
+        start = label_address(listing, name) - ORIGIN
+        return int.from_bytes(image[start:start + 32], endian)
+
+    generator = (field("auth_generator_x", "little"), field("auth_generator_y", "little"))
+    if generator != ORACLE.P256.G:
+        raise AssertionError("authentication generator differs from P-256 G")
+    point = (field("auth_pinned_leaf_x_be", "big"), field("auth_pinned_leaf_y_be", "big"))
+    if not all(0 <= value < ORACLE.P256.P for value in point) or not ORACLE.P256.is_on_curve(point):
+        raise AssertionError("authentication pin is not a canonical curve point")
+    spki = bytes.fromhex("3059301306072a8648ce3d020106082a8648ce3d03010703420004")
+    spki += b"".join(value.to_bytes(32, "big") for value in point)
+    start = label_address(listing, "auth_pinned_spki_sha256") - ORIGIN
+    if image[start:start + 32] != hashlib.sha256(spki).digest():
+        raise AssertionError("authentication point/SPKI binding mismatch")
+    tables = {}
+    for label, base in (("auth_generator_table", generator), ("auth_leaf_table", point)):
+        points = [ORACLE.P256.scalar_mult_jacobian_words(n, base) for n in (1, 3, 5, 7)]
+        expected = b"".join(p[axis].to_bytes(32, "little") for axis in (0, 1) for p in points)
+        start = label_address(listing, label) - ORIGIN
+        if image[start:start + 256] != expected:
+            raise AssertionError(f"immutable public table does not match its point: {label}")
+        tables[label] = {"bytes": 256, "sha256": hashlib.sha256(expected).hexdigest()}
+    return {"passed": True, "points_checked": 8, "bytes_checked": 512,
+            "oracle": "independent word-based Jacobian scalar multiplication", "tables": tables}
 
 
 def production_pin_gate(
@@ -1255,6 +1289,11 @@ def main() -> None:
             directory, live_compact=True
         )
         live_compact_abi = compact_abi_probe(directory, live_compact)
+        immutable_tables = {
+            "historical": immutable_tables_gate(production, production_listing),
+            "synthetic": immutable_tables_gate(synthetic, synthetic_listing),
+            "live_compact": immutable_tables_gate(live_compact, live_compact_listing),
+        }
         production_pin = production_pin_gate(
             production, production_listing, directory
         )
@@ -1278,6 +1317,8 @@ def main() -> None:
             "checker_sha256": sha256_file(CHECKER),
             "pins": str(PINS.relative_to(ROOT)),
             "pins_sha256": sha256_file(PINS),
+            "public_tables": str(TABLES.relative_to(ROOT)),
+            "public_tables_sha256": sha256_file(TABLES),
             "layout": str(LAYOUT.relative_to(ROOT)),
             "layout_sha256": sha256_file(LAYOUT),
             "p256_source": str(P256.relative_to(ROOT)),
@@ -1297,6 +1338,7 @@ def main() -> None:
             production, production_listing, synthetic
         ),
         "production_pin": production_pin,
+        "immutable_public_tables": immutable_tables,
         "target_gates": synthetic_equation_gate(
             synthetic, synthetic_listing
         ),

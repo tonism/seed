@@ -25,6 +25,9 @@ p256_from_be32:
     pop ax
     ret
 
+; The exact-pin auth image uses immutable public tables and never computes
+; ECDHE or serializes its result. Other users retain the complete implementation.
+%ifndef P256_AUTH_ONLY
 p256_to_be32:
     push ax
     push bx
@@ -50,6 +53,8 @@ p256_to_be32:
     pop bx
     pop ax
     ret
+
+%endif
 
 p256_cmp_words:
     ; Returns CF=1 when SI value is below DI value, CF=0 otherwise.
@@ -669,6 +674,7 @@ p256_w_to_affine:
     pop ax
     ret
 
+%ifndef P256_AUTH_ONLY
 p256_w_build_table:
     ; Precompute affine 1P,3P,5P,7P into p256_w_tableX/Y[0..3] from the affine
     ; point referenced by p256_affine_*_ptr (the original input P). Leaves the
@@ -730,6 +736,8 @@ p256_w_build_table:
     pop bx
     pop ax
     ret
+
+%endif
 
 p256_w_recode:
     ; Width-4 wNAF recode of the 32-byte working scalar at p256_w_scalar into the
@@ -822,6 +830,7 @@ p256_w_sub_digit:
     pop ax
     ret
 
+%ifndef P256_AUTH_ONLY
 p256_scalar_mult_mixed:
     ; Multiplies affine p256_affine_* by the 256-bit scalar at SI (width-4 wNAF).
     ; The resulting Jacobian point is left in p256_jac_*.
@@ -879,6 +888,8 @@ p256_scalar_mult_mixed:
     pop ax
     ret
 
+%endif
+
 p256_w_set_affine_pos:
     ; AH = table slot (0..3). Point the mixed-add at table[slot] (x,y), y positive.
     push ax
@@ -932,6 +943,7 @@ p256_w_set_affine_neg:
     pop ax
     ret
 
+%ifndef P256_AUTH_ONLY
 p256_compute_server_shared_jacobian:
     ; Uses the current ServerKeyExchange public point and fixed client scalar.
     push si
@@ -1070,6 +1082,8 @@ p256_compute_server_premaster_secret_scalar2:
 .failed:
     stc
     ret
+
+%endif
 
 p256_inv_mod:
     ; Binary extended-GCD inverse. This is slower than a tuned addition chain

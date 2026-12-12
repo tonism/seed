@@ -154,32 +154,9 @@ auth_overlay_verify:
     jc .failed
 %endif
 
-    ; Convert the exact checked SEC1 coordinates into the little-endian field
-    ; representation consumed by p256.inc.
-%ifdef AUTH_P256_LIVE_COMPACT_INPUT
-    mov si, auth_pinned_leaf_x_be
-%else
-    mov si, auth_input_leaf_x_be
-%endif
-    mov di, auth_leaf_x
-    call p256_from_be32
-%ifdef AUTH_P256_LIVE_COMPACT_INPUT
-    mov si, auth_pinned_leaf_y_be
-%else
-    mov si, auth_input_leaf_y_be
-%endif
-    mov di, auth_leaf_y
-    call p256_from_be32
-
-    ; Generate width-4 tables on target.  G's table is retained separately;
-    ; the active p256_w_* table is then replaced by the exact pinned leaf.
-    mov word [p256_affine_x_ptr], auth_generator_x
-    mov word [p256_affine_y_ptr], auth_generator_y
-    call p256_w_build_table
-    call auth_save_generator_table
-    mov word [p256_affine_x_ptr], auth_leaf_x
-    mov word [p256_affine_y_ptr], auth_leaf_y
-    call p256_w_build_table
+    ; G and the exact pinned Q are immutable. Their checked width-4 tables
+    ; replace repeated affine construction, using the same low scratch.
+    call auth_load_public_tables
 
     mov word [auth_signature_ptr], auth_input_signature
     mov ax, [auth_input_signature_len]
@@ -729,7 +706,7 @@ auth_n_add_order_rshift1:
     pop ax
     ret
 
-auth_save_generator_table:
+auth_load_public_tables:
     push ax
     push cx
     push si
@@ -737,13 +714,13 @@ auth_save_generator_table:
     push es
     push ds
     pop es
-    mov si, p256_w_tableX
+    mov si, auth_generator_table
     mov di, auth_g_table_x
-    mov cx, 64
+    mov cx, 128
     rep movsw
-    mov si, p256_w_tableY
-    mov di, auth_g_table_y
-    mov cx, 64
+    mov si, auth_leaf_table
+    mov di, p256_w_tableX
+    mov cx, 128
     rep movsw
     pop es
     pop di
@@ -886,7 +863,9 @@ auth_words_equal:
     ret
 
 auth_p256_code_start:
+%define P256_AUTH_ONLY 1
 %include "core/p256.inc"
+%undef P256_AUTH_ONLY
 auth_p256_code_end:
 auth_work_end equ p256_mutable_work_end
 
@@ -901,6 +880,9 @@ auth_work_end equ p256_mutable_work_end
 %endif
 %if auth_work_end > poc_low_scratch_end
 %error "P-256 authentication work exceeds offline low scratch"
+%endif
+%if auth_g_table_y != auth_g_table_x + 128 || p256_w_tableY != p256_w_tableX + 128
+%error "P-256 public table copies require contiguous X/Y buffers"
 %endif
 
 ; Immutable P-256 constants.
@@ -921,6 +903,7 @@ auth_generator_y:
     dw 40470,31759,60234,36583,32667,65050,17122,20451
 
 %include "auth_p256_pins.inc"
+%include "auth_p256_tables.inc"
 
 auth_overlay_image_end:
 

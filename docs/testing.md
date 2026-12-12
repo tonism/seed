@@ -180,6 +180,8 @@ python3 tools/crypto-bench/tls13-poc/system_ram_hello_check.py
 python3 tools/crypto-bench/tls13-poc/system_ram_resumed_hello_check.py
 python3 tools/crypto-bench/tls13-poc/system_ram_candidate_check.py
 python3 tools/crypto-bench/tls13-poc/system_ram_fo_check.py
+python3 tools/crypto-bench/tls13-poc/generate_auth_p256_tables.py
+python3 tools/crypto-bench/tls13-poc/auth_p256_check.py
 python3 tools/crypto-bench/tls13-poc/system_ram_auth_check.py
 python3 tools/crypto-bench/tls13-poc/check_tls13_sym_system_ram.py
 python3 tools/crypto-bench/tls13-poc/check_tls13_sym_system_ram_resumption.py
@@ -195,6 +197,16 @@ Its HTTP/2 composition exercises full legal TLS records, fragmented controls,
 forgery isolation, every phase-swap failure, outbound credit, response completion,
 native effects, compaction/retry and far-context serialization. Keep maximum
 record and torn-read cases: short successful replies do not cover those lifetimes.
+
+The exact-pin authentication image includes immutable width-4 G and leaf-Q
+tables. The generator's default mode rejects stale table data; use `--write`
+only after reviewing an intentional pin update. The auth checker independently
+computes every emitted table point with word-based Jacobian arithmetic and
+checks the point/SPKI binding for historical, synthetic and compact live
+variants. The exact product composition uses the same table check alongside
+signature rejection, input/capsule sentinels and complete scratch clearing.
+Generic P-256 users retain their original routines. After an auth or pin change,
+rebuild the canonical image and repeat the affected offline and live gates.
 
 The application Poly1305 multiplier uses four fixed shift/add rounds per loop
 iteration, covering all sixteen bits in four iterations. Its build gate checks
