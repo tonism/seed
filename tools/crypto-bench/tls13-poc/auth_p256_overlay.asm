@@ -895,14 +895,9 @@ p256_three:
 auth_order_n:
     dw 9553,64611,51906,62393,40580,42775,64173,48358
     dw 65535,65535,65535,65535,0,0,65535,65535
-auth_generator_x:
-    dw 49814,55448,14661,62625,13216,11755,32129,30467
-    dw 16626,25508,59109,63676,16967,57644,53746,27415
-auth_generator_y:
-    dw 20981,14271,16488,52150,24270,27441,13143,11214
-    dw 40470,31759,60234,36583,32667,65050,17122,20451
-
 %include "auth_p256_pins.inc"
+; The checker reads G's first X/Y coordinates directly from its immutable table.
+; No separate copy of the generator coordinates is needed.
 %include "auth_p256_tables.inc"
 
 auth_overlay_image_end:

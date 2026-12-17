@@ -1244,6 +1244,17 @@ p256_mul_product:
     jnc .da_pos
     not word [p256_ksign]                ; sign flip
 .da_pos:
+%ifdef P256_AUTH_ONLY
+    ; A square has identical half differences and a positive middle product.
+    ; Dispatch on the public call shape; generic/private-key users are unchanged.
+    mov ax, [p256_left_ptr]
+    cmp ax, [p256_right_ptr]
+    jne .different_operands
+    mov word [p256_ksign], 0
+    mov di, p256_kda
+    jmp .multiply_diff
+.different_operands:
+%endif
     mov si, [p256_right_ptr]
     add si, KHI                          ; B_hi
     mov di, [p256_right_ptr]             ; B_lo
@@ -1253,8 +1264,14 @@ p256_mul_product:
     not word [p256_ksign]
 .db_pos:
     ; --- m = |da| * |db| --------------------------------------------------
+%ifdef P256_AUTH_ONLY
+    mov di, p256_kdb
+.multiply_diff:
+    mov si, p256_kda
+%else
     mov si, p256_kda
     mov di, p256_kdb
+%endif
     mov bx, p256_km
     call p256_kmul8
     ; --- assemble product = z0 + (z0+z2 -/+ m)*B^8 + z2*B^16 --------------
@@ -1477,7 +1494,9 @@ p256_mul_product:
 
 p256_kmul8:
     ; SI=a base (8 words), DI=b base (8 words), BX=dest base (16 words out).
-    ; Fully-unrolled Comba; acc0=BP, acc1=BX(after save), acc2=CX. di/si
+    ; Generic multiplication uses fully-unrolled Comba. Auth-only same-pointer
+    ; squaring uses 36 distinct products and doubles cross terms below.
+    ; acc0=BP, acc1=BX(after save), acc2=CX. di/si
     ; hold the operand bases for the whole routine; column words are
     ; written to the fixed p256_kprod scratch, copied to dest at the end.
     mov [p256_kdest], bx
@@ -1487,6 +1506,12 @@ p256_kmul8:
     xor bp, bp                 ; acc0
     xor bx, bx                 ; acc1
     xor cx, cx                 ; acc2
+%ifdef P256_AUTH_ONLY
+    cmp si, di
+    jne .general_product
+    jmp .square
+.general_product:
+%endif
     ; column 0
     mov ax, [si+0]
     mul word [di+0]
@@ -1883,6 +1908,9 @@ p256_kmul8:
     mov bx, cx                 ; acc1 <- acc2
     xor cx, cx                 ; acc2 <- 0
     mov [p256_kprod+30], bp
+%ifdef P256_AUTH_ONLY
+.copy_product:
+%endif
     ; copy 16 result words p256_kprod -> dest
     pop bp
     push ds
@@ -1894,6 +1922,52 @@ p256_kmul8:
     pop di
     pop si
     ret
+
+
+%ifdef P256_AUTH_ONLY
+.square:
+    ; Reduction writes all sol_acc words after this product is complete.
+    ; Existing scratch holds two column bounds and the output cursor.
+    mov [sol_acc], si
+    mov [sol_acc+2], si
+    mov word [sol_acc+6], p256_kprod
+.square_column:
+    mov si, [sol_acc]
+    mov di, [sol_acc+2]
+.square_pair:
+    mov ax, [si]
+    mul word [di]
+    add bp, ax
+    adc bx, dx
+    adc cx, 0
+    cmp si, di
+    je .square_store
+    ; Cross terms enter twice through the full 48-bit carry chain.
+    add bp, ax
+    adc bx, dx
+    adc cx, 0
+    add si, 2
+    sub di, 2
+    cmp si, di
+    jbe .square_pair
+.square_store:
+    mov di, [sol_acc+6]
+    mov [di], bp
+    add word [sol_acc+6], 2
+    mov bp, bx
+    mov bx, cx
+    xor cx, cx
+    cmp di, p256_kprod+14
+    jae .square_upper
+    add word [sol_acc+2], 2
+    jmp .square_column
+.square_upper:
+    add word [sol_acc], 2
+    cmp di, p256_kprod+28
+    jb .square_column
+    mov [di+2], bp
+    jmp .copy_product
+%endif
 
 ; --- |[SI] - [DI]| -> [BX], 8 words. Returns CF=1 if the result was negated.
 p256_kabs_diff8:

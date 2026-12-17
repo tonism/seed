@@ -232,6 +232,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="seed-system-auth-") as temp:
         image, listing = assemble(Path(temp))
     image_addresses = addresses(image, listing)
+    arithmetic = auth.arithmetic_gate(image, listing)
     digest, signature, point, spki_digest = live_fixture()
 
     embedded_point = (
@@ -299,6 +300,7 @@ def main() -> int:
         f"  image={len(image)} bytes; input={DIGEST:04x}..{INPUT_END:04x}; "
         f"stack<={max(valid_stack, digest_stack, signature_stack)} bytes"
     )
+    print(f"  arithmetic: {sum(arithmetic['cases'].values())} independent carry/boundary/alias cases")
     print("  live CV accepted; changed digest/signature rejected; status-last")
     print("  root/provisional/ticket/abort/config/video/NIC RAM unchanged")
     return 0

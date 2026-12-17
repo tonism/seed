@@ -480,9 +480,10 @@ Physical entropy characterization, broader provider-edge repetition and
 historical native-repeat attribution remain open. The runtime splash number
 is unchanged.
 
-The exact-pin 8088 authentication worker now uses independently checked
-immutable public tables. Removing unused auth-only routines makes room for the
-512-byte tables in the existing slot; the worker shrinks from 6,592 to 6,512 bytes. Other
+The preceding change added immutable public tables to the authentication worker.
+Removing unused auth-only routines made room for the independently checked
+512-byte tables in the existing slot and initially reduced the worker from
+6,592 to 6,512 bytes. Other
 runtime phases, generic P-256, trust assets, RAM and phase reads remain unchanged.
 Three matched original-speed 16 KiB samples improve from 965 to 864 BIOS ticks:
 101 ticks / 5.547466 seconds / 10.466% in the full worker, including copy/setup.
@@ -507,6 +508,38 @@ K remains 4,064/4,096 bytes, the runtime 293 sectors and FAT 308/309. The
 binds the product change and full evidence. Physical entropy characterization,
 broader provider-edge repetition and historical native-repeat attribution
 remain open. The runtime splash number is unchanged.
+
+The authentication worker also specializes same-operand squares: it reuses
+the Karatsuba half difference and computes each symmetric half-product once,
+doubling cross terms through the existing carry chain. Removing unused copies
+of generator coordinates keeps every auth interface within its original cap.
+The compact worker is 6,576 bytes, 64 bytes above the preceding checkpoint,
+with 80 bytes spare in the same 13-sector slot. Historical/synthetic interfaces
+use 6,616 bytes. No RAM, phase reads or sectors are added; generic P-256,
+trust assets and all other runtime bytes remain unchanged.
+
+Three matched original-speed 16 KiB samples improve from 864 to 844 BIOS ticks:
+20 ticks / 1.098508 seconds / 2.315% in the complete auth worker. The exact
+payloads retain identical wrappers and prove guest and host write protection.
+This is a worker result, not a whole-turn or provider-latency claim.
+
+Canonical/offline gates, the 5,442-case arithmetic gate, complete auth variants
+and the reviewed three-floor/seven-NIC live matrix pass. All 27 prompted turns,
+36 TLS windows (maximum 11.289984 seconds), native tools, reuse,
+ten-minute quiet intervals and bounded reconnects are accounted for. Three
+read-only failure-menu cases pass with all 15 screens reviewed. All VMs close
+within the three-VM limit.
+
+The native answer in ne2k8-32k spells out the correct AX and
+byte values. Timed manual review proves functional completion while preserving
+the literal-number detector miss and numeric-format noncompliance.
+
+K remains 4,064/4,096 bytes, the runtime 293 sectors and FAT 308/309. The
+[auth-squaring result](optimization-campaign.md#opt-044--measure-the-authentication-squaring-tradeoff)
+records the variants, retained failed size attempt and final evidence.
+Physical entropy characterization, broader provider-edge repetition and
+historical native-repeat attribution remain open. The runtime splash number
+is unchanged.
 
 ## Forward-looking ideas
 

@@ -208,6 +208,14 @@ signature rejection, input/capsule sentinels and complete scratch clearing.
 Generic P-256 users retain their original routines. After an auth or pin change,
 rebuild the canonical image and repeat the affected offline and live gates.
 
+The auth and exact product-RAM checkers also compare emitted half-product
+and field arithmetic with independent Python integer results. Their 5,442
+cases cover every bit boundary, maximal carries, prime boundaries,
+deterministic random inputs, equal and distinct pointers, and output aliases.
+Memory guards, preserved registers and the caller stack remain mandatory
+alongside full signature rejection and clearing. Generator coordinates are
+checked directly in the existing immutable table.
+
 The application Poly1305 multiplier uses four fixed shift/add rounds per loop
 iteration, covering all sixteen bits in four iterations. Its build gate checks
 the emitted K image against an independent integer oracle, including full-width

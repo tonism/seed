@@ -644,11 +644,12 @@ def immutable_tables_gate(image: bytes, listing: list[str]) -> dict[str, Any]:
     The generator uses affine Python arithmetic. This gate binds every emitted
     point to the image's exact pin and SPKI, including historical/test variants.
     """
-    def field(name: str, endian: str) -> int:
-        start = label_address(listing, name) - ORIGIN
+    def field(name: str, endian: str, offset: int = 0) -> int:
+        start = label_address(listing, name) - ORIGIN + offset
         return int.from_bytes(image[start:start + 32], endian)
 
-    generator = (field("auth_generator_x", "little"), field("auth_generator_y", "little"))
+    generator = (field("auth_generator_table", "little"),
+                 field("auth_generator_table", "little", 128))
     if generator != ORACLE.P256.G:
         raise AssertionError("authentication generator differs from P-256 G")
     point = (field("auth_pinned_leaf_x_be", "big"), field("auth_pinned_leaf_y_be", "big"))
@@ -669,6 +670,91 @@ def immutable_tables_gate(image: bytes, listing: list[str]) -> dict[str, Any]:
         tables[label] = {"bytes": 256, "sha256": hashlib.sha256(expected).hexdigest()}
     return {"passed": True, "points_checked": 8, "bytes_checked": 512,
             "oracle": "independent word-based Jacobian scalar multiplication", "tables": tables}
+
+
+def arithmetic_gate(image: bytes, listing: list[str]) -> dict[str, Any]:
+    """Check auth multiplication/squaring against independent integer arithmetic.
+
+    Equal pointers select the square path; equal values at distinct pointers
+    still exercise multiplication. Both support results aliasing either input.
+    """
+    import random
+    from unicorn.x86_const import (
+        UC_X86_REG_BP, UC_X86_REG_BX, UC_X86_REG_DI, UC_X86_REG_SI,
+    )
+
+    prime = (1 << 256) - (1 << 224) + (1 << 192) + (1 << 96) - 1
+    rng = random.Random(440043)
+    machine = new_machine(image)
+    counts = {"half": 0, "field": 0}
+    entries = {
+        "half": label_address(listing, "p256_kmul8"),
+        "field": label_address(listing, "p256_mul_mod"),
+    }
+
+    def check(kind: str, a: int, b: int, same: bool, alias: str) -> None:
+        length = 16 if kind == "half" else 32
+        left, right = 0x3600, 0x3600 if same else 0x3640
+        output = {"none": 0x3680, "left": left, "right": right}[alias]
+        machine.mem_write(LOW_START, bytes([PATTERN]) * (LOW_END - LOW_START))
+        machine.mem_write(0x3600, bytes([PATTERN]) * 0x100)
+        machine.mem_write(STACK_GUARD_START, bytes([PATTERN]) * (RAM_END - STACK_GUARD_START))
+        machine.mem_write(left, a.to_bytes(length, "little"))
+        machine.mem_write(right, b.to_bytes(length, "little"))
+        machine.reg_write(UC_X86_REG_SI, left)
+        machine.reg_write(UC_X86_REG_DI, right)
+        machine.reg_write(UC_X86_REG_BX, output)
+        machine.reg_write(UC_X86_REG_BP, 0x1979)
+        machine.reg_write(UC_X86_REG_EFLAGS, 2)
+        before = bytes(machine.mem_read(0, 0x10000))
+        invoke(machine, entries[kind], instruction_limit=200_000)
+        expected = a * b if kind == "half" else a * b % prime
+        if int.from_bytes(machine.mem_read(output, 32), "little") != expected:
+            raise AssertionError(f"auth {kind} arithmetic mismatch ({same=}, {alias=})")
+        if (machine.reg_read(UC_X86_REG_BP), machine.reg_read(UC_X86_REG_SI),
+                machine.reg_read(UC_X86_REG_DI)) != (0x1979, left, right):
+            raise AssertionError("auth multiplication changed preserved registers")
+        allowed = [(STACK_GUARD_START, RAM_END), (output, output + 32)]
+        if kind == "half":
+            allowed += [(EXTERNAL[name], EXTERNAL[name] + size) for name, size in (
+                ("p256_kprod", 32), ("p256_kdest", 2), ("sol_acc", 8),
+            )]
+        else:
+            allowed.append((LOW_START, EXTERNAL["auth_work_end"]))
+        after = bytes(machine.mem_read(0, 0x10000))
+        cursor = 0
+        for start, end in sorted(allowed):
+            if start > cursor and before[cursor:start] != after[cursor:start]:
+                raise AssertionError("auth multiplication changed a memory guard")
+            cursor = max(cursor, end)
+        if before[cursor:] != after[cursor:]:
+            raise AssertionError("auth multiplication changed high memory")
+        counts[kind] += 1
+
+    for kind, bits in (("half", 128), ("field", 256)):
+        maximum = (1 << bits) - 1
+        values = {0, 1, 2, maximum, maximum - 1}
+        values.update(1 << bit for bit in range(bits))
+        values.update(maximum ^ (1 << bit) for bit in range(bits))
+        values.update(int.from_bytes(bytes([byte]) * (bits // 8), "little") for byte in (0x55, 0xaa))
+        values.update(rng.getrandbits(bits) for _ in range(32))
+        if kind == "field":
+            values.update((prime - 1, prime, prime + 1))
+        for value in sorted(values):
+            for same in (True, False):
+                for alias in ("none", "left", "right"):
+                    check(kind, value, value, same, alias)
+        for _ in range(64):
+            a, b = rng.getrandbits(bits), rng.getrandbits(bits)
+            for alias in ("none", "left", "right"):
+                check(kind, a, b, False, alias)
+    return {
+        "passed": True,
+        "cases": counts,
+        "oracle": "Python arbitrary-precision multiplication and modulo",
+        "coverage": "all bit boundaries, maximal carries, prime boundaries, deterministic random, same/distinct pointers and output aliases",
+        "guards": "image, inputs outside result, existing scratch bounds, registers and caller stack",
+    }
 
 
 def production_pin_gate(
@@ -1339,6 +1425,7 @@ def main() -> None:
         ),
         "production_pin": production_pin,
         "immutable_public_tables": immutable_tables,
+        "field_arithmetic": arithmetic_gate(live_compact, live_compact_listing),
         "target_gates": synthetic_equation_gate(
             synthetic, synthetic_listing
         ),

@@ -663,6 +663,13 @@ and independent word-based Jacobian checks bind every table point to the
 immutable point/SPKI assets. Auth-only specialization fits both tables inside
 the existing phase slot; runtime trust needs no host helper or writable media.
 
+Within this phase, same-pointer field operands reuse the Karatsuba half
+difference and use a symmetric half-square loop. Its column cursors temporarily
+occupy existing reduction scratch, which reduction fully initializes before
+reading. This adds no retained state or phase reads; generic P-256 code is
+unchanged. The checker validates generator coordinates directly in the
+immutable table, without a duplicate coordinate copy.
+
 The exact-floor route must put fresh client Finished on the wire before the
 provider's handshake close, then authenticate the fresh H2 SETTINGS/ACK and
 ticket on that connection. The final resumed connection offers no early data;
