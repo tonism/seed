@@ -768,22 +768,23 @@ fo_keccak_f1600:
     mov cl, 3
     shl ax, cl
     add di, ax
-    mov cx, 4
-.theta_xor:
+    ; Four public words; cancelling XORs and index reconstruction removed.
     mov ax, [si]
     xor ax, [fo_lane_tmp]
-    push si
-    mov si, fo_lane_tmp
-    mov dx, 4
-    sub dx, cx
-    shl dx, 1
-    add si, dx
-    xor ax, [si]
-    pop si
-    xor ax, [fo_lane_tmp]
     stosw
-    add si, 2
-    loop .theta_xor
+    mov ax, [si + 2]
+    xor ax, [fo_lane_tmp + 2]
+    stosw
+    mov ax, [si + 4]
+    xor ax, [fo_lane_tmp + 4]
+    stosw
+    mov ax, [si + 6]
+    xor ax, [fo_lane_tmp + 6]
+    stosw
+    ; Preserve the old loop outputs; the following INC/CMP replace flags.
+    add si, 8
+    mov cx, 0
+    mov dx, 6
     inc bx
     cmp bx, 5
     jb .theta_d

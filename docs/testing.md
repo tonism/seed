@@ -216,6 +216,15 @@ Memory guards, preserved registers and the caller stack remain mandatory
 alongside full signature rejection and clearing. Generator coordinates are
 checked directly in the existing immutable table.
 
+The product-pack gate executes the exact linked KeyGen and full-FO Keccak
+permutations against an independent 24-round oracle. Its 64 cases cover zero,
+all-one, alternating and deterministic random states. Each worker must retain
+the same instruction and data-address trace across inputs, return with a
+balanced stack, stay within 16 KiB, and write only its existing scratch and
+stack. BIOS and port operations are rejected. These checks complement the
+KeyGen epoch and full-FO valid, rejection, relocation and read-failure gates;
+they do not establish physical timing or side-channel behavior.
+
 The application Poly1305 multiplier uses four fixed shift/add rounds per loop
 iteration, covering all sixteen bits in four iterations. Its build gate checks
 the emitted K image against an independent integer oracle, including full-width

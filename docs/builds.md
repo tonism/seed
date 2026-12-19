@@ -541,6 +541,42 @@ Physical entropy characterization, broader provider-edge repetition and
 historical native-repeat attribution remain open. The runtime splash number
 is unchanged.
 
+The root-seeded KeyGen and full-FO workers now replace the indexed Keccak
+theta-D word loop with four fixed word XORs, preserving the register contract,
+all 24 rounds and full rejection behavior. KeyGen grows from 3,187 to 3,193
+bytes and FO from 2,915 to 2,919 bytes within their existing seven- and
+six-sector slots. The conditioner's linked addresses follow the KeyGen change;
+generic KeyGen and every other runtime phase remain byte-identical.
+
+Three matched original-speed 16 KiB samples reduce complete KeyGen from
+332 to 321 BIOS ticks (0.604179 seconds / 3.313%) and full FO from 334 to
+323 ticks (0.604179 seconds / 3.293%). The integrated workers and complete
+timing payloads exactly match those measured candidates. These are isolated
+worker gains, with no whole-turn or provider-latency claim.
+
+Canonical build/inspection/BASIC, all 21 HTTP/2 gates, 19 standalone guards,
+64 independent Keccak permutation/trace cases, full KeyGen/FO oracles,
+application/reset regressions and 50 tool-load failure cases pass. All eight
+serialized 286 timing payloads remain unchanged. Nine reviewed original-speed
+live cases complete 27 prompted turns across the three floors and seven ISA
+NICs. All 36 TLS windows pass, with a maximum of 11.224179 seconds; every
+owned connection, reuse, full ten-minute quiet interval and bounded reconnect
+is accounted for. Each floor completes exactly one native write/execute/read.
+Three read-only recovery-menu cases pass with all 15 screens reviewed.
+
+The 32 KiB native answer spells out the correct AX and byte values. Timed
+manual review proves functional completion within the original budget while
+preserving the literal-number detector miss and numeric-format noncompliance.
+The controlled observer stop and continuation queue remain in the evidence.
+All VMs are closed, and overlap never exceeded three.
+
+No RAM, phase reads or sectors are added. K remains 4,064/4,096 bytes, the
+runtime 293 sectors and FAT 308/309. The
+[theta-D integration record](optimization-campaign.md#opt-046--integrate-fixed-word-keccak-theta-d-mixing)
+binds the product change and full acceptance. Physical entropy
+characterization, broader provider-edge repetition and historical native-repeat
+attribution remain open. The runtime splash number is unchanged.
+
 ## Forward-looking ideas
 
 Not yet built. Completed untagged Build 12 items are no longer listed here;

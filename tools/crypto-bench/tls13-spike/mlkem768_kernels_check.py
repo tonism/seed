@@ -18,6 +18,7 @@ IBM PC profile.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import struct
@@ -26,8 +27,13 @@ import tempfile
 from pathlib import Path
 from typing import Callable
 
-from unicorn import UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_16, Uc
+from unicorn import (
+    UC_ARCH_X86, UC_HOOK_CODE, UC_HOOK_INSN, UC_HOOK_INTR,
+    UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE, UC_MEM_WRITE, UC_MODE_16, Uc,
+)
 from unicorn.x86_const import (
+    UC_X86_INS_IN,
+    UC_X86_INS_OUT,
     UC_X86_REG_DS,
     UC_X86_REG_EFLAGS,
     UC_X86_REG_ES,
@@ -88,6 +94,111 @@ ROUND_CONSTANTS = (
     0x0000000080000001, 0x8000000080008008,
 )
 MASK64 = (1 << 64) - 1
+
+
+def check_keccak_permutation(
+    image: bytes,
+    *,
+    origin: int,
+    entry: int,
+    state: int,
+    writable: tuple[tuple[int, int], ...],
+) -> dict[str, object]:
+    """Check a linked worker against the independent permutation and its RAM ABI.
+
+    Trace equality covers instruction sites and data addresses across these
+    inputs; it is not a calibrated timing or physical side-channel claim.
+    """
+    sentinel = 0x0500
+    stack_floor = 0x3F00
+    if not (origin <= entry < origin + len(image) <= RAM_CEILING):
+        raise AssertionError("Keccak image/entry escaped conventional RAM")
+    if not (0 <= state < state + 200 <= RAM_CEILING):
+        raise AssertionError("Keccak state escaped conventional RAM")
+    ranges = (*writable, (stack_floor, STACK_TOP))
+    if not all(0 <= start < end <= RAM_CEILING for start, end in ranges):
+        raise AssertionError("Keccak writable range escaped conventional RAM")
+    vectors = [bytes(200), bytes([255]) * 200, bytes([0x55, 0xAA]) * 100]
+    vectors.extend(
+        hashlib.shake_256(b"Seed Keccak permutation gate\0" + bytes([index])).digest(200)
+        for index in range(29)
+    )
+    reference_trace = None
+    minimum_sp = STACK_TOP
+    counts = []
+    for index, value in enumerate(vectors):
+        machine = Uc(UC_ARCH_X86, UC_MODE_16)
+        machine.mem_map(0, RAM_CEILING)
+        machine.mem_write(0, bytes([0xA5]) * RAM_CEILING)
+        machine.mem_write(origin, image)
+        machine.mem_write(state, value)
+        machine.mem_write(STACK_TOP - 2, struct.pack("<H", sentinel))
+        for register in (UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
+            machine.reg_write(register, 0)
+        machine.reg_write(UC_X86_REG_EFLAGS, 2)
+        machine.reg_write(UC_X86_REG_SP, STACK_TOP - 2)
+        trace = hashlib.sha256()
+        instructions = 0
+        low_sp = STACK_TOP
+        returned = False
+
+        def code(uc: Uc, address: int, size: int, _data: object) -> None:
+            nonlocal instructions, low_sp, returned
+            if address == sentinel:
+                returned = True
+                uc.emu_stop()
+                return
+            if not origin <= address < address + size <= origin + len(image):
+                raise AssertionError("Keccak executed outside its linked image")
+            sp = uc.reg_read(UC_X86_REG_SP)
+            if not stack_floor <= sp <= STACK_TOP:
+                raise AssertionError("Keccak escaped its stack budget")
+            low_sp = min(low_sp, sp)
+            instructions += 1
+            trace.update(struct.pack("<HH", address, size))
+
+        def memory(
+            _uc: Uc, access: int, address: int, size: int, _value: int, _data: object
+        ) -> None:
+            if not 0 <= address < address + size <= RAM_CEILING:
+                raise AssertionError("Keccak accessed above the 16 KiB floor")
+            if access == UC_MEM_WRITE and not any(
+                start <= address and address + size <= end for start, end in ranges
+            ):
+                raise AssertionError(f"Keccak wrote outside scratch at {address:#06x}")
+            trace.update(struct.pack("<IHH", access, address, size))
+
+        def reject_io(*_args: object) -> None:
+            raise AssertionError("Keccak attempted a BIOS interrupt or port operation")
+
+        machine.hook_add(UC_HOOK_CODE, code)
+        machine.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, memory)
+        machine.hook_add(UC_HOOK_INTR, reject_io)
+        for opcode in (UC_X86_INS_IN, UC_X86_INS_OUT):
+            machine.hook_add(UC_HOOK_INSN, reject_io, None, 1, 0, opcode)
+        machine.emu_start(entry, 0, count=1_000_000)
+        if not returned or machine.reg_read(UC_X86_REG_SP) != STACK_TOP:
+            raise AssertionError("Keccak did not return with a balanced stack")
+        expected = struct.pack("<25Q", *keccak_f1600(list(struct.unpack("<25Q", value))))
+        if bytes(machine.mem_read(state, 200)) != expected:
+            raise AssertionError(f"Keccak permutation differs from independent oracle: {index}")
+        digest = trace.hexdigest()
+        if reference_trace is None:
+            reference_trace = digest
+        if digest != reference_trace:
+            raise AssertionError(f"Keccak instruction/address trace depends on state: {index}")
+        minimum_sp = min(minimum_sp, low_sp)
+        counts.append(instructions)
+    return {
+        "passed": True,
+        "cases": len(vectors),
+        "image_sha256": hashlib.sha256(image).hexdigest(),
+        "instruction_address_trace_sha256": reference_trace,
+        "instructions_per_permutation": counts[0],
+        "stack_bytes_including_return": STACK_TOP - minimum_sp,
+        "ram_ceiling": RAM_CEILING,
+        "bios_or_port_operations": 0,
+    }
 
 
 def assemble(directory: Path) -> tuple[bytes, list[str]]:

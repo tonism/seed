@@ -45,6 +45,25 @@ keccak_f1600:
     mov cl, 3
     shl ax, cl
     add di, ax
+%ifdef MLKEM_KEYGEN_RUNTIME_ROOT
+    ; Four public words; cancelling XORs and index reconstruction removed.
+    mov ax, [si]
+    xor ax, [lane_tmp]
+    stosw
+    mov ax, [si + 2]
+    xor ax, [lane_tmp + 2]
+    stosw
+    mov ax, [si + 4]
+    xor ax, [lane_tmp + 4]
+    stosw
+    mov ax, [si + 6]
+    xor ax, [lane_tmp + 6]
+    stosw
+    ; Preserve the old loop outputs; the following INC/CMP replace flags.
+    add si, 8
+    mov cx, 0
+    mov dx, 6
+%else
     mov cx, 4
 .theta_xor:
     mov ax, [si]
@@ -61,6 +80,7 @@ keccak_f1600:
     stosw
     add si, 2
     loop .theta_xor
+%endif
     inc bx
     cmp bx, 5
     jb .theta_d

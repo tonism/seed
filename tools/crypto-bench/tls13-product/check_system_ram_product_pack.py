@@ -2969,6 +2969,30 @@ def post_h2_gate(work, images, slots, pack):
     return result
 
 
+def keccak_permutation_gate(images: dict[str, Any]) -> dict[str, Any]:
+    """Independently verify both exact linked product permutations and scratch."""
+    results = {}
+    for name in ("keygen", "fo"):
+        image = images[name]
+        prefix = "fo_" if name == "fo" else ""
+        origin = 0x1800
+
+        def address(label: str) -> int:
+            return BUILDER.label_address(image.listing, prefix + label, origin)
+
+        round_index = address("round_index")
+        state = FO.KECCAK_STATE if name == "fo" else address("keccak_state")
+        writable = (
+            ((FO.KECCAK_STATE, FO.KECCAK_END), (round_index, round_index + 2))
+            if name == "fo" else ((round_index, origin + len(image.data)),)
+        )
+        results[name] = KEYGEN.KERNELS.check_keccak_permutation(
+            image.data, origin=origin, entry=address("keccak_f1600"),
+            state=state, writable=writable,
+        )
+    return results
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--product-core", type=Path, required=True)
@@ -2993,6 +3017,7 @@ def main() -> int:
         result = {
             "schema": "seed-tls13-system-ram-product-integration-v1",
             "pack_sha256": report["pack"]["sha256"],
+            "keccak_permutations": keccak_permutation_gate(images),
             "root_state": root_state_gate(images),
             "high_auth_abort": high_auth_abort_gate(images, named),
             "preconnect": {
