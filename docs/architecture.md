@@ -657,10 +657,12 @@ trusted runtime clock. Leaf rotation or the image object's validity end
 requires a refreshed trusted image.
 
 The root-seeded KeyGen and full-FO workers mix each Keccak theta-D lane with
-four fixed word XORs. The mix preserves its register contract, all 24 rounds,
-and the complete FO comparison and rejection path. Both workers stay in their
-existing phase slots and use the same conventional-RAM scratch; generic
-KeyGen consumers retain their original code.
+four fixed word XORs. Lane rotations load the four input words once and use
+short carry chains selected by the public rotation count, with public output
+offsets. The existing one-bit path and all seven saved registers are preserved.
+Both workers retain all 24 rounds, the complete FO comparison and rejection
+path, their existing phase slots and conventional-RAM scratch. Generic KeyGen
+consumers retain their original code.
 
 The authentication phase carries immutable width-4 tables for P-256 G and
 the exact image-pinned leaf point. It copies them into the existing public-table

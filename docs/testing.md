@@ -225,6 +225,15 @@ stack. BIOS and port operations are rejected. These checks complement the
 KeyGen epoch and full-FO valid, rejection, relocation and read-failure gates;
 they do not establish physical timing or side-channel behavior.
 
+The same exact-worker gate also performs 17,280 direct lane-rotation checks.
+It covers every low-six-bit count over all 64 basis bits and deterministic
+random/special values, and all 256 CL values for modulo-64 handling and trace
+checks. Odd addresses, both initial carry values, all seven saved registers,
+unchanged input, output guards and the caller-only stack are checked. Memory
+access must stay within the eight-byte source/output or original stack frame;
+BIOS and port operations are rejected. Instruction/address traces must match
+across tested values for each public count.
+
 The application Poly1305 multiplier uses four fixed shift/add rounds per loop
 iteration, covering all sixteen bits in four iterations. Its build gate checks
 the emitted K image against an independent integer oracle, including full-width

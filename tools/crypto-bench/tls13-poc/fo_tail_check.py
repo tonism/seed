@@ -67,11 +67,11 @@ OBJECT_C = 1
 
 # Filled only with frozen, deterministic source/object/output values.
 EXPECTED_HASHES = {
-    "kernel_source": "f27a9014294544c3d764099714e0a0c96c7f4471e5f9bc7dfbeca8d2fb36217b",
+    "kernel_source": "7fac8c242b101ffcca564289328d25ab95e55136205a55b7a74cbf80768b3fcd",
     "vector_wrapper_source": "e8dcdb61d34fdfa22d1f133e25ceadee202e919f801028c696fdeb9a016c5c2c",
     "vector_include_source": "5b4f91a2a55c503b2950d2e1d69595dd3a6d7b08cecf52f868978775eae8731f",
-    "image_origin_1800": "5762d538bbf0ec90968007df77b3d09fbaba83f0e4e49e82bb21ac0887be3046",
-    "image_origin_2000": "5169b6d6fd2a390882a2098fa4f265cfeb22b8fdef8fc7237a63c28cdf07c49a",
+    "image_origin_1800": "53c0038d0b5a31719d0a190437c8d9be7a77d43549de0606c9dae3ac82fc83cb",
+    "image_origin_2000": "30bdf8d8c9fa5b047d45699bf15ac07f5b1dbbb46d751c984e322bb0b6e2c346",
     "seed": "7820f6387113e6e95b2dda16742c222489bb99d413d5f70dbdccfc27e0d4da12",
     "dk": "2754ed0f63b1cfb4bcedc9986f94521ed8641b719f7e9a087b769a33612ad25f",
     "ek": "70f0f86c48e8c4ffdb6aa6bd96ca69fce0aa6a007e7147de00dde2157e981c0e",
@@ -88,8 +88,8 @@ EXPECTED_HASHES = {
 if K14:
     EXPECTED_HASHES.update(
         {
-            "image_origin_1800": "3f23e1a30a88229785a4b5b0ee0b3196b017395261f89b6c2d5327230c6a51f9",
-            "image_origin_2000": "21fa7adb395d45c2cd42404978b4c3af1bdf4b3ad0fe4836157c78733fe9e56d",
+            "image_origin_1800": "b632e48cc804e4773697136a2bd62136b90785d83c8c30b712f96ce1a7e7f921",
+            "image_origin_2000": "b0a99da2d42970ae5bb864bdfdb122d2ecd29ca5bd84a2cd4418d5de969e6a00",
         }
     )
 

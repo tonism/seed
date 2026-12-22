@@ -577,6 +577,46 @@ binds the product change and full acceptance. Physical entropy
 characterization, broader provider-edge repetition and historical native-repeat
 attribution remain open. The runtime splash number is unchanged.
 
+The root-seeded KeyGen and full-FO workers now load each lane once and use
+short carry chains selected by the public rotation count. They preserve the
+one-bit path, seven saved registers, all 24 rounds and full rejection behavior.
+KeyGen is 3,183 bytes and FO 2,909 bytes, each ten bytes smaller within the
+existing seven- and six-sector slots. The conditioner's linked addresses follow
+the change; generic KeyGen, all eight NIC files and every other phase remain
+unchanged.
+
+Three matched original-speed 16 KiB samples reduce complete KeyGen from
+321 to 291 BIOS ticks (1.647762 seconds / 9.346%) and full FO from 323 to
+295 ticks (1.537911 seconds / 8.669%). Integrated workers and complete timing
+payloads exactly match the measured compact candidate. These are isolated
+worker gains, with no whole-turn or provider-latency claim.
+
+Canonical build/inspection/BASIC, 21 HTTP/2 gates, 19 standalone guards,
+64 independent permutations, 17,280 direct rotation/ABI/trace checks, full
+KeyGen/FO oracles, application/reset regressions and 50 tool-load failure cases
+pass. Eight private fault checks reject arithmetic, register and memory-contract
+errors; all eight serialized 286 timing payloads remain unchanged. Nine reviewed
+live cases cover the three floors and seven ISA NICs, completing 27 prompted
+turns and 36 TLS windows; the maximum window is 11.253592 seconds. Reuse,
+every owned connection, full ten-minute quiet intervals and bounded reconnect
+are accounted for. Three read-only recovery-menu cases pass with all 15 screens
+reviewed. Every VM is closed, with at most three open at once.
+
+Both 8088 native results retain documented observer qualifications. The
+16 KiB answer uses the correct digits, but the unchanged OCR omits the result
+lines. The 32 KiB answer expresses the correct values in words, so numeric-
+format compliance fails. Actual saved frames show exactly one write/execute/read
+and a returned prompt within each original 2,400-second budget. Both automatic
+misses, controlled observer stops and the continuation queue remain in the
+evidence; the existing acceptance checker handles both review kinds.
+
+No RAM, phase reads or sectors are added. K remains 4,064/4,096 bytes, the
+runtime 293 sectors and FAT 308/309. The
+[compact-rotation integration record](optimization-campaign.md#opt-048--integrate-compact-keccak-carry-chain-rotations)
+binds the product change and acceptance. Physical entropy characterization,
+broader provider-edge repetition and historical native-repeat attribution remain
+open. The runtime splash number is unchanged.
+
 ## Forward-looking ideas
 
 Not yet built. Completed untagged Build 12 items are no longer listed here;

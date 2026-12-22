@@ -925,57 +925,55 @@ fo_rotl64_to:
     stosw
     jmp .done
 .general:
-    ; Rotate residual bits with fixed source offsets, then place each
-    ; output at its public whole-word rotation index. No lane value indexes RAM.
+    ; Public whole-word offset and residual; saved CX retains the caller ABI.
     mov bl, cl
     xor bh, bh
     shr bx, 1
     shr bx, 1
     shr bx, 1
     and bx, 6
-    and cl, 15
+    and cx, 15
     jz .whole_words
-    mov ch, 16
-    sub ch, cl
-    mov ax, [si + 0]
-    shl ax, cl
-    mov dx, [si + 6]
-    xchg cl, ch
-    shr dx, cl
-    xchg cl, ch
-    or ax, dx
-    mov [bx + di], ax
-    add bx, 2
-    and bx, 6
-    mov ax, [si + 2]
-    shl ax, cl
-    mov dx, [si + 0]
-    xchg cl, ch
-    shr dx, cl
-    xchg cl, ch
-    or ax, dx
-    mov [bx + di], ax
-    add bx, 2
-    and bx, 6
-    mov ax, [si + 4]
-    shl ax, cl
+    ; Load the disjoint input lane once; SI becomes its high word.
+    mov ax, [si]
     mov dx, [si + 2]
-    xchg cl, ch
-    shr dx, cl
-    xchg cl, ch
-    or ax, dx
+    mov bp, [si + 4]
+    mov si, [si + 6]
+    cmp cl, 8
+    jbe .left_bits
+    ; A public right residual advances the whole-word output offset.
+    neg cl
+    add cl, 16
+    add bx, 2
+    and bx, 6
+.right_bits:
+    shr ax, 1
+    rcr si, 1
+    rcr bp, 1
+    rcr dx, 1
+    rcl ax, 1
+    ror ax, 1
+    loop .right_bits
+    jmp .store_words
+.left_bits:
+    shl si, 1
+    rcl ax, 1
+    rcl dx, 1
+    rcl bp, 1
+    adc si, 0
+    loop .left_bits
+.store_words:
     mov [bx + di], ax
     add bx, 2
     and bx, 6
-    mov ax, [si + 6]
-    shl ax, cl
-    mov dx, [si + 4]
-    xchg cl, ch
-    shr dx, cl
-    xchg cl, ch
-    or ax, dx
-    mov [bx + di], ax
-    jmp short .done
+    mov [bx + di], dx
+    add bx, 2
+    and bx, 6
+    mov [bx + di], bp
+    add bx, 2
+    and bx, 6
+    mov [bx + di], si
+    jmp .done
 .whole_words:
     mov ax, [si + 0]
     mov [bx + di], ax

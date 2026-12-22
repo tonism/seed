@@ -2993,6 +2993,21 @@ def keccak_permutation_gate(images: dict[str, Any]) -> dict[str, Any]:
     return results
 
 
+def keccak_rotation_gate(images: dict[str, Any]) -> dict[str, Any]:
+    """Check every public count and the ABI in both exact linked helpers."""
+    results = {}
+    for name in ("keygen", "fo"):
+        image = images[name]
+        prefix = "fo_" if name == "fo" else ""
+        origin = 0x1800
+        results[name] = KEYGEN.KERNELS.check_keccak_rotation(
+            image.data, origin=origin,
+            entry=BUILDER.label_address(image.listing, prefix + "rotl64_to", origin),
+            end=BUILDER.label_address(image.listing, prefix + "fqmul", origin),
+        )
+    return results
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--product-core", type=Path, required=True)
@@ -3018,6 +3033,7 @@ def main() -> int:
             "schema": "seed-tls13-system-ram-product-integration-v1",
             "pack_sha256": report["pack"]["sha256"],
             "keccak_permutations": keccak_permutation_gate(images),
+            "keccak_rotations": keccak_rotation_gate(images),
             "root_state": root_state_gate(images),
             "high_auth_abort": high_auth_abort_gate(images, named),
             "preconnect": {

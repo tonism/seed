@@ -1,5 +1,52 @@
 # Seed Optimization Campaign
 
+## Accepted product checkpoint: OPT-048 compact Keccak rotations
+
+OPT-048 integrates the selected compact carry-chain helpers. Complete KeyGen
+improves **321 -> 291 BIOS ticks** and full FO **323 -> 295 ticks**, with
+ten bytes saved in each worker and unchanged RAM, stack, sectors and reads.
+Canonical/offline gates, the reviewed three-floor/seven-NIC live matrix,
+native tools, reuse/reconnect and read-only recovery checks pass. All 27 turns
+and 36 TLS windows are accounted for; the maximum window is 11.253592 seconds.
+The documented 16 KiB OCR omission and 32 KiB numeric-format qualification are
+preserved. All VMs are closed and overlap never exceeded three.
+
+Product docs are current. The same checkout, earlier evidence, original shipping
+snapshot and unrelated changes are preserved. The maintainer has authorized
+committing and pushing this validated checkpoint on the existing work branch.
+Overall rocks turned remains **57% (rough 47–67%)**; implementation does not
+count the measured avenue twice.
+
+## Next proposed investigation: OPT-049 reconnect loading and restoration
+
+Status: proposed, not started. Wishes 2, 3, 6 and 10. Measure how much of the
+remaining reconnect wait comes from phase loading and state restoration on
+the original-speed 16 KiB target. OPT-042 identified this attribution gap;
+the accepted OPT-048 baseline now has complete KeyGen/full FO at 291/295 ticks
+and the authentication worker at 844 ticks.
+
+Use a private matched fixture to separate existing disk reads and restoration
+from worker execution and provider/network wait. Keep the product schedule,
+RAM contract and trust checks unchanged during measurement. Exit with one
+quantified product candidate or a supported negative finding; do not infer a
+whole-route gain from isolated worker timings. No new tests or VMs have started.
+
+## Completed measurement: OPT-047 remaining Keccak rotations
+
+OPT-048 integrates and fully validates the smaller carry-chain variant
+selected here. Complete KeyGen improves **321 -> 291 BIOS ticks**
+(1.647762 seconds / 9.346%) and full FO **323 -> 295 ticks**
+(1.537911 seconds / 8.669%), with ten bytes saved in each worker. The byte-eight
+alternative saves only one additional tick per worker for 118 additional bytes
+combined. RAM, stack, sectors and phase reads remain unchanged.
+
+Independent correctness, composition, rejection, conditioner and six matched
+original-speed 16 KiB timing cases pass. All twelve saved screens are reviewed;
+all VMs are closed. Product bytes remain published OPT-046 at this measurement
+checkpoint. The authorized continuation includes preparing integration and full
+validation; no new commit or push is authorized. Overall rocks turned is
+**57% (rough 47–67%)**.
+
 ## Accepted product checkpoint: OPT-046 theta-D mixing
 
 OPT-046 integrates the measured OPT-045 candidate into root-seeded KeyGen and
@@ -1033,10 +1080,10 @@ merely that one spike ran.
 | --- | --- | --- | --- |
 | 1. 8088 handshake margin | partially solved | seven-NIC matrix worst 11.2196 s; matched 3c503 13.7220 -> 11.2317 s; under-12 target observed | OPT-002 committed as `de9cf53` |
 | 2. 8088 dialogue loop | partially solved | OPT-034 retains the measured 373/376-tick response components; OPT-039 reaches 367/370 ticks, a further 1.61% / 1.60% saving | OPT-041 integrates validated-reset retirement: 512 -> 1 BIOS wait, 511 ticks / 28.066880 s saved in that failed-receive component; full live acceptance passes, with no whole-dialogue claim |
-| 3. 8088 offline proof | partially solved | OPT-022 FO: 415 -> 334 BIOS ticks; OPT-024 KeyGen: 417 -> 332 ticks; OPT-043/044 auth: 965 -> 864 -> 844 ticks; OPT-045/046 KeyGen: 332 -> 321 and full FO: 334 -> 323 ticks | OPT-046 integrates and fully validates the measured +6/+4-byte theta-D replacement with unchanged RAM, sectors and phase reads; no whole-route gain is claimed |
+| 3. 8088 offline proof | partially solved | OPT-022 FO: 415 -> 334 BIOS ticks; OPT-024 KeyGen: 417 -> 332 ticks; OPT-043/044 auth: 965 -> 864 -> 844 ticks; OPT-045/046 KeyGen: 332 -> 321 and full FO: 334 -> 323 ticks; OPT-047/048 KeyGen: 321 -> 291 and full FO: 323 -> 295 ticks | OPT-048 integrates and fully validates the carry-chain rotations, saving ten bytes per worker with unchanged RAM, sectors and phase reads; no whole-route gain is claimed |
 | 4. Floppy capacity | backlog | 308/309 FAT sectors remain allocated; K uses 4,064 bytes but retains eight loaded sectors inside its fixed fifteen-sector file slot | OPT-032 recovers executable headroom only; no FAT-sector saving |
 | 5. 16 KiB memory/executable space | partially solved | OPT-032 recovers 77 K executable bytes, 4,096 -> 4,019; user arena/context remains 96/96 B and RAM/stack/load bounds are unchanged | The selected ROL7 and four-round multiplication changes leave 32 executable bytes in K; OPT-044 leaves 80 executable bytes free in the auth worker within its unchanged 13-sector slot; the larger ROL12 unroll remains unselected |
-| 6. Interactive floppy activity | partially solved | OPT-027 controlled responses reach 34 reads from 146 unsplit / 162 fragmented; same RAM/FAT allocation and outgoing-record count | Functional live acceptance retained through OPT-046; no whole-turn floppy-free or elapsed-time claim |
+| 6. Interactive floppy activity | partially solved | OPT-027 controlled responses reach 34 reads from 146 unsplit / 162 fragmented; same RAM/FAT allocation and outgoing-record count | Functional live acceptance retained through OPT-048; OPT-049 proposes measuring reconnect phase loading/restoration; no whole-turn floppy-free or elapsed-time claim |
 | 8. Conforming hybrid TLS on 8088 | backlog | ~45.75 s X25519 blocker | — |
 | 9. 8088 freshness/rotation | backlog | image refresh restores the exact leaf and bounded WE1/YE2 compatibility; general 8088 on-target freshness/rotation remains open | OPT-003 operational evidence and OPT-031 dual-issuer repair |
 | 10. Whole-system Pareto audit | partially solved | OPT-009/010 receiver/overlay bounds and OPT-011/012 codec work reconciled with OPT-013 cache reconstruction: 509 named preserved bytes, 414-B component, 8-B stack; existing loader schedule still exceeds 16 KiB | OPT-013 audit complete; broader audit remains open |
@@ -1147,8 +1194,10 @@ counting it again. Wider proof/loading/memory/security questions remain open;
 OPT-045 subsequently closes the bounded theta-D mixing time/space question
 with matched complete-worker gains and finer current-code attribution. The
 estimate is **56% explored (rough 46–66%)**. OPT-046 integrates and fully
-validates that candidate without counting the same avenue again. Wider
-Keccak, memory, freshness and conforming-8088 questions remain open.
+validates that candidate without counting the same avenue again. OPT-047's
+bounded carry-chain/byte-eight rotation comparison advances the estimate to
+**57% explored (rough 47–67%)**. Product integration does not count this avenue
+again. Wider Keccak, memory, freshness and conforming-8088 questions remain open.
 
 ## Selection policy
 
@@ -7407,3 +7456,184 @@ pre-publication checkpoint and records the approval/status delta, commit tree
 and remote-ref verification. The final validation audit and closure remain
 immutable records of the earlier HEAD and empty index. Overall rocks turned
 remains **56% (rough 46–66%)**.
+
+### OPT-047 — Compare remaining fixed-count Keccak rotations
+
+- Entry status: active, authorized by the maintainer after the OPT-046 publication
+  and the bounded rotation-comparison proposal. Same checkout; no new commit
+  or push is authorized.
+- Entry: published `f7a75c5`; complete KeyGen and FO baselines are 321 and
+  323 BIOS ticks. Their existing slots have 391 and 153 bytes spare. The entry
+  snapshot binds 716 protected inputs, 168,702 earlier campaign files and
+  8,853 shipping artifacts. No campaign job or VM was active at entry.
+- Question: can short fixed-count carry-chain rotations, optionally with an
+  eight-bit fast path, reduce complete-worker time within those slots?
+  Refresh attribution against the exact current product before comparing.
+- Initial surface: private sources, binaries, oracles and timing under
+  `build/optimization-campaign/OPT-047/`, plus this ledger. Retain all rounds,
+  register contracts, fixed/public work and addressing, fresh KeyGen, full FO
+  comparison/implicit rejection, trust/status-last release and zeroization.
+  Generic KeyGen and shipping artifacts remain unchanged during comparison.
+- Verification: all rotation counts and basis bits, odd addresses, preserved
+  registers, bounded writes/stack, independent permutations and complete
+  KeyGen/FO/composition checks before native timing. Measure exact complete
+  workers with matched wrappers/fixtures on a read-only, network-disabled
+  original-speed 8088 / exactly 16 KiB ROM BASIC fixture. At most three VMs
+  globally; close every owned VM and preserve all results.
+- Exit: a measured bounded selection for product integration, or a supported
+  negative result. Do not make a documentation-only commit. Product/live
+  acceptance requires the full relevant verification after integration.
+- Evidence: `OPT-047/PLAN.md`, `before.json`, `CURRENT.md` and the private
+  comparison. Overall rocks turned begins at **56% (rough 46–66%)**.
+
+#### OPT-047 result — select smaller carry-chain rotations
+
+Six sequential original-speed 4,772,728 Hz 8088 / exactly 16 KiB ROM BASIC
+cases compare the published workers and both private candidates. All use
+network-disabled, read-only media and identical timing wrappers/fixture tails.
+Three matched valid samples agree for every worker/variant; each full-FO
+rejection sample has the same timing as its corresponding valid result.
+
+| Complete worker | Variant | Baseline ticks | Candidate ticks | Saving | Code cost | Slot headroom |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| KeyGen | selected carry chain | 321 | 291 | 1.647762 s / 9.346% | -10 B | 401 B |
+| KeyGen | byte-eight fast path | 321 | 290 | 1.702687 s / 9.657% | +48 B | 343 B |
+| full FO | selected carry chain | 323 | 295 | 1.537911 s / 8.669% | -10 B | 163 B |
+| full FO | byte-eight fast path | 323 | 294 | 1.592837 s / 8.978% | +50 B | 103 B |
+
+Select the compact variant: the extra byte-eight path saves just one tick
+(0.054925 seconds) per worker for another 58 KeyGen bytes and 60 FO bytes.
+The selected implementation loads each input lane once and uses short
+public-count carry chains, preserving the existing one-bit path and all seven
+saved registers. It adds no RAM, stack, sectors or phase reads. Generic KeyGen
+is byte-identical; only the private KeyGen/FO images and the conditioner's
+linked symbol addresses change within the exact pack.
+
+51,840 direct rotation/ABI/trace checks, 128 independent full permutations,
+both KeyGen epochs, K14/K15 full-FO valid/rejection/relocation/read-failure,
+fresh/resumed composition and both conditioner pairs pass. All original vector
+and output pins remain unchanged. The six native runs pass full output,
+host read-only and guest write-protection checks. All twelve saved screens are
+reviewed; there are no host observation gaps or overlapping sleep/wake events.
+At most one VM was open; every owned VM and the queue are closed.
+
+The initial sandboxed profile's exit 132 and partial artifacts are preserved;
+the identical script passed outside that sandbox without altered assertions.
+No native retry was needed. `OPT-047/REPORT.md`, `selection.json`,
+`selected-code.patch`, both profile reports, `rotation-checks.json`, the two
+variant results and `timing/comparison.json` bind the measured selection.
+`final-audit.json` binds unchanged shipping artifacts, unrelated changes,
+optional local config, earlier evidence, HEAD and the empty index.
+
+These are complete-worker measurements, excluding loading, network/provider
+time and route orchestration. No whole-turn, physical entropy or new live
+acceptance claim follows. Product sources remain unchanged at this checkpoint.
+The authorized continuation is OPT-048 integration and full verification;
+no documentation-only commit is proposed. Overall rocks turned is **57%
+(rough 47–67%)**, closing this bounded time/space question only.
+
+### OPT-048 — Integrate compact Keccak carry-chain rotations
+
+- Status: accepted product integration and full validation, authorized by the
+  maintainer's continuation of the bounded OPT-047 comparison and integration
+  proposal. Same checkout; no new commit or push authorization.
+- Wishes: 3 and 10, with executable-space preservation under wish 5.
+- Entry: published `f7a75c5` plus completed OPT-047. The verified snapshot
+  binds 716 protected inputs, 169,471 earlier campaign files and 8,853 shipping
+  artifacts. The independent shipping copy is complete; no VM was active.
+- Question: does the selected 291-tick KeyGen / 295-tick full-FO implementation
+  retain exact measured bytes and all canonical/offline/live product contracts?
+- Allowed surface: the measured runtime-root KeyGen and FO rotation helper,
+  reviewed FO source/object input pins, permanent direct-rotation/ABI/trace
+  checks in the existing oracle/product-pack gate, necessary validation
+  bindings and documentation after acceptance. Generic KeyGen remains unchanged.
+- Required evidence: exact worker and full timing-payload identity; independent
+  rotations, permutations, complete-worker/rejection/composition and conditioner
+  checks; fresh canonical build/inspection/BASIC; all current offline gates;
+  three-floor/seven-NIC live, native-tool, reuse/reconnect, full quiet intervals
+  and relevant read-only Retry/Restart checks. Preserve every raw attempt and
+  unrelated change; at most three VMs globally, closing each when finished.
+- Exit: a validated product checkpoint with current docs and proposed commit
+  message, or a specific recorded blocker. Do not commit measurement-only docs.
+- Evidence: `OPT-048/PLAN.md`, `before.json`, `shipping-before/` and `CURRENT.md`.
+  Overall rocks turned remains **57% (rough 47–67%)**; implementation does not
+  count the resolved measurement twice.
+
+#### OPT-048 local checkpoint
+
+The canonical core contains the exact selected workers: KeyGen 3,183 bytes
+and full FO 2,909 bytes, each ten bytes smaller. The conditioner follows their
+linked addresses; every other product byte and all eight NIC files remain
+unchanged. Core 293 sectors, FAT 308/309, K 4,064/4,096 bytes and the 455-byte
+response owner retain their budgets. Core SHA-256:
+`0eccc010876a43c840303e1a2f1915f45d2ee37c244336d8e3346100b4b9f1e9`.
+
+Canonical build/inspection/BASIC, 21 HTTP/2 gates, 19 standalone guards,
+50 tool-load failure cases, 6,234 multiply executions, 431 ChaCha blocks,
+64 independent permutations and 17,280 permanent rotation/ABI/trace checks
+pass. Both KeyGen epochs and K14/K15 full-FO oracles remain intact. Eight
+private arithmetic, register and memory-contract faults are rejected. The
+initial sensitivity-script import error is preserved beside its corrected
+passing run; no product assertion was weakened.
+
+Both complete worker timing payloads exactly match OPT-047's selected
+291/295-tick results, and all eight serialized 286 payloads remain unchanged.
+The three read-only no-card/no-driver Retry/Restart cases pass, with all
+15 screens reviewed and every VM closed. Preservation verifies 169,471
+earlier campaign files, the 8,853-file original shipping copy, 592 historical
+build files, unrelated changes, HEAD and the empty index.
+
+`integration/offline-checkpoint.json` and `integration/candidate-binding.json`
+bind this local result. `live-request.json` binds the fresh image and unchanged
+runtime-instruction/synthetic-prompt payload for the prepared nine-case matrix.
+No live application request or product acceptance is claimed at this checkpoint.
+Product documentation remains a private draft until full acceptance. No commit
+or push; overall rocks turned remains **57% (rough 47–67%)**.
+
+The prepared live launch subsequently passed automatic execution review and
+entered the nine-case matrix under the authorized continuation. Its runtime
+instructions and synthetic arithmetic/native-tool payload are unchanged from
+the previously explicitly approved matrix. `live-approval.json` binds that
+authorization basis, the new core and the completed local checkpoint. The
+coordinator enforces three VMs globally and closes each owned VM. Live
+acceptance, final product docs and final audits remain pending.
+
+#### OPT-048 accepted live result
+
+All nine live cases pass functional acceptance with reviewed screens and exact
+owned-connection accounting. All 27 prompted turns and 36 TLS windows pass;
+the maximum window is 11.253592 seconds.
+
+| Case | Prompted turns | Maximum TLS window |
+| --- | ---: | ---: |
+| 286-512k | 5 | 8.605433 s |
+| 3c501-16k | 2 | 10.478789 s |
+| 3c503-16k-mda | 2 | 11.217499 s |
+| ne1k-16k | 2 | 11.224315 s |
+| ne2k8-16k | 5 | 11.180709 s |
+| ne2k8-32k | 5 | 11.197615 s |
+| novell-ne1k-16k | 2 | 11.253592 s |
+| wd8003e-16k | 2 | 11.069096 s |
+| wd8003eb-16k | 2 | 11.232854 s |
+
+All nine cases retain full 600-second quiet intervals, with no owned client
+payload during each required window; the shortest observed wire interval is
+604.717933 seconds. Read-only media, protected inputs, reuse and bounded reconnect
+pass. The three recovery cases retain their 15 reviewed screens.
+
+Both 8088 native results retain documented observer qualifications. The
+16 KiB answer uses the correct digits, but the unchanged OCR omits the result
+lines. The 32 KiB answer expresses the correct values in words, so numeric-
+format compliance fails. Actual saved frames show exactly one write/execute/read
+and a returned prompt within each original 2,400-second budget. Both automatic
+misses, controlled observer stops and the continuation queue remain in the
+evidence; the existing acceptance checker handles both review kinds.
+
+The original queue and four-case continuation launch each case exactly once,
+remain within three VMs globally and close all owned processes. A read-only
+snapshot during the longer 32 KiB reconnect wait showed continuing traffic;
+it added no requests and is retained under `integration/observations/`.
+Product sources and all bound live harness inputs remain unchanged throughout
+acceptance. `product-docs.json`, the final preservation check and
+`integration/final-audit.json` bind this checkpoint. No commit or push;
+overall rocks turned remains **57% (rough 47–67%)**.

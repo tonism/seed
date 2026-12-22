@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 import re
 import struct
 import subprocess
@@ -34,6 +35,13 @@ from unicorn import (
 from unicorn.x86_const import (
     UC_X86_INS_IN,
     UC_X86_INS_OUT,
+    UC_X86_REG_AX,
+    UC_X86_REG_BP,
+    UC_X86_REG_BX,
+    UC_X86_REG_CS,
+    UC_X86_REG_CX,
+    UC_X86_REG_DI,
+    UC_X86_REG_DX,
     UC_X86_REG_DS,
     UC_X86_REG_EFLAGS,
     UC_X86_REG_ES,
@@ -200,6 +208,113 @@ def check_keccak_permutation(
         "bios_or_port_operations": 0,
     }
 
+
+def check_keccak_rotation(
+    image: bytes, *, origin: int, entry: int, end: int,
+) -> dict[str, object]:
+    """Check every public rotate count, the saved registers and memory contract.
+
+    Trace equality covers instruction sites and data addresses across these
+    inputs; it is not a calibrated timing or physical side-channel claim.
+    """
+    if not origin <= entry < end <= origin + len(image) <= RAM_CEILING:
+        raise AssertionError("Keccak rotation escaped its linked image")
+    registers = (
+        UC_X86_REG_AX, UC_X86_REG_BX, UC_X86_REG_CX, UC_X86_REG_DX,
+        UC_X86_REG_SI, UC_X86_REG_DI, UC_X86_REG_BP,
+    )
+    machine = Uc(UC_ARCH_X86, UC_MODE_16)
+    machine.mem_map(0, 0x4000)
+    machine.mem_write(0, bytes([0xA5])*0x4000)
+    machine.mem_write(origin, image)
+    rng = random.Random(47)
+    values = [0, (1<<64)-1, 0x0123456789ABCDEF, 0x8000800080008000, 0x7FFF7FFF7FFF7FFF]
+    values += [1<<i for i in range(64)] + [rng.getrandbits(64) for _ in range(31)]
+    done = False
+    lowest = 0x4000
+    trace = None
+    src = dst = 0
+    count_hooks = 0
+
+    def code(uc, address, size, _):
+        nonlocal done, lowest, count_hooks
+        if address == 0x480:
+            done = True
+            uc.emu_stop()
+            return
+        assert entry <= address < address+size <= end, ('helper execution', hex(address))
+        lowest = min(lowest, uc.reg_read(UC_X86_REG_SP))
+        assert 0x3FF0 <= uc.reg_read(UC_X86_REG_SP) <= 0x4000
+        count_hooks += 1
+        if trace is not None:
+            trace.update(struct.pack('<HH', address, size))
+
+    def memory(_uc, access, address, size, _value, _):
+        assert 0 <= address < address+size <= 0x4000
+        if access == UC_MEM_WRITE:
+            assert (dst <= address and address+size <= dst+8) or (0x3FF0 <= address and address+size <= 0x3FFE), ('write', hex(address), size)
+        else:
+            assert (src <= address and address+size <= src+8) or (0x3FF0 <= address and address+size <= 0x4000), ('read', hex(address), size)
+        if trace is not None:
+            trace.update(struct.pack('<IHH', access, address, size))
+
+    def reject_io(*_):
+        raise AssertionError('Unexpected interrupt/port operation')
+
+    machine.hook_add(UC_HOOK_CODE, code)
+    machine.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, memory)
+    machine.hook_add(UC_HOOK_INTR, reject_io)
+    for instruction in (UC_X86_INS_IN, UC_X86_INS_OUT):
+        machine.hook_add(UC_HOOK_INSN, reject_io, None, 1, 0, instruction)
+    total = 0
+    traces = {}
+    instruction_counts = {}
+    for fixed_trace in (False, True):
+        for count in range(256):
+            corpus = values[:5] if fixed_trace or count >= 64 else values
+            for index, value in enumerate(corpus):
+                src = 0x831 if fixed_trace else 0x830 + total % 3
+                dst = 0x3101 if fixed_trace else 0x3100 + total % 3
+                regs = [0x1234, 0x2345, 0xA500 | count, 0x3456, src, dst, 0x4567] if fixed_trace else [rng.randrange(65536) for _ in registers]
+                regs[2] = (regs[2] & 0xFF00) | count
+                regs[4:6] = [src, dst]
+                lane = value.to_bytes(8, 'little')
+                machine.mem_write(src-8, b'\x55'*8 + lane + b'\x55'*8)
+                machine.mem_write(dst-8, b'\xAA'*24)
+                machine.mem_write(0x3FDE, b'\x69'*32 + struct.pack('<H', 0x480))
+                for register, value_reg in zip(registers, regs):
+                    machine.reg_write(register, value_reg)
+                for register in (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
+                    machine.reg_write(register, 0)
+                machine.reg_write(UC_X86_REG_SP, 0x3FFE)
+                machine.reg_write(UC_X86_REG_EFLAGS, 2 | (index & 1))
+                done = False
+                count_hooks = 0
+                trace = hashlib.sha256() if fixed_trace else None
+                machine.emu_start(entry, 0, count=1000)
+                n = count % 64
+                expected = ((value << n) | (value >> (64-n if n else 64))) & ((1<<64)-1)
+                assert done and machine.reg_read(UC_X86_REG_SP) == 0x4000, "rotation return/stack contract"
+                assert bytes(machine.mem_read(dst, 8)) == expected.to_bytes(8, 'little'), ('rotation differs from independent oracle', count, index)
+                assert bytes(machine.mem_read(src-8, 24)) == b'\x55'*8 + lane + b'\x55'*8
+                assert bytes(machine.mem_read(dst-8, 8)) == b'\xAA'*8 and bytes(machine.mem_read(dst+8, 8)) == b'\xAA'*8
+                assert [machine.reg_read(register) for register in registers] == regs, "rotation register contract"
+                assert not machine.reg_read(UC_X86_REG_EFLAGS) & 1024
+                assert bytes(machine.mem_read(0x3FF0, 14)) == struct.pack('<7H', *reversed(regs))
+                assert bytes(machine.mem_read(0x3FDE, 18)) == b'\x69'*18
+                if fixed_trace:
+                    digest = trace.hexdigest()
+                    if count not in traces:
+                        traces[count] = digest
+                        instruction_counts[count] = count_hooks
+                    assert traces[count] == digest and instruction_counts[count] == count_hooks, ('input-dependent trace', count, index)
+                total += 1
+    return dict(passed=True, cases=total, image_sha256=hashlib.sha256(image).hexdigest(), all_256_counts=True,
+                basis_bits=64, odd_addresses=True, initial_carry_both=True, registers_preserved=7,
+                source_unchanged=True, output_guards=True, caller_only_stack=True,
+                minimum_stack_pointer=lowest, ram_ceiling=16384,
+                public_count_trace_sha256=traces, public_count_instructions=instruction_counts,
+                limits=['Fixed instruction/data-address traces across the tested values; no physical timing or side-channel claim.'])
 
 def assemble(directory: Path) -> tuple[bytes, list[str]]:
     binary = directory / "mlkem768_kernels_bench.bin"
