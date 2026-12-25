@@ -1,5 +1,25 @@
 # Seed Optimization Campaign
 
+## Accepted product checkpoint: OPT-050 bounded FO loading
+
+The product's exact six-sector FO loader improves from **23–24 to 5 BIOS ticks**
+in six matched original-speed 16 KiB observations: **0.988657–1.043583 seconds
+saved per load**. Both existing controller slots contain the 55-byte helper;
+resident code, arithmetic, RAM, sectors and phase order remain unchanged.
+This is isolated disk timing, not whole reconnect latency.
+
+Canonical/offline gates, 1,260 controller cases, both compositions, 12 injected
+faults, reviewed recovery and all nine live cases pass. The live matrix completes
+27 turns and 36 TLS windows, maximum 11.253368 seconds, with reuse,
+bounded reconnect and full ten-minute quiet intervals. All VMs are closed.
+Product docs and evidence are current. The maintainer has authorized committing
+and pushing this validated checkpoint on the existing work branch.
+Overall rocks turned remains **58% (rough 48–68%)**.
+
+Next selected work is **OPT-051**: measure the remaining reconnect restoration
+time on the current 16 KiB floor before selecting another product change.
+No OPT-051 experiment has started.
+
 ## Accepted product checkpoint: OPT-048 compact Keccak rotations
 
 OPT-048 integrates the selected compact carry-chain helpers. Complete KeyGen
@@ -17,19 +37,21 @@ committing and pushing this validated checkpoint on the existing work branch.
 Overall rocks turned remains **57% (rough 47–67%)**; implementation does not
 count the measured avenue twice.
 
-## Next proposed investigation: OPT-049 reconnect loading and restoration
+## Completed measurement: OPT-049 reconnect loading and restoration
 
-Status: proposed, not started. Wishes 2, 3, 6 and 10. Measure how much of the
-remaining reconnect wait comes from phase loading and state restoration on
-the original-speed 16 KiB target. OPT-042 identified this attribution gap;
-the accepted OPT-048 baseline now has complete KeyGen/full FO at 291/295 ticks
-and the authentication worker at 844 ticks.
+Matched original-speed 16 KiB measurements establish the phase-I/O opportunity:
+fresh 56-sector read sums fall from 223/221/224 to 81/80/83 ticks, and resumed
+42-sector sums from 160/160/161 to 55/56/55 with a private track-grouped reader.
+These are isolated disk intervals, not whole reconnect latency. Restoration
+has instruction attribution only; its target elapsed duration remains open.
 
-Use a private matched fixture to separate existing disk reads and restoration
-from worker execution and provider/network wait. Keep the product schedule,
-RAM contract and trust checks unchanged during measurement. Exit with one
-quantified product candidate or a supported negative finding; do not infer a
-whole-route gain from isolated worker timings. No new tests or VMs have started.
+Select OPT-050: the narrower six-sector FO load in the existing controllers.
+Its 55-byte feasibility helper fits both slots and passes 630 geometry,
+recorder-lifetime and partial-read-failure cases. The native general prototype
+saves 18–19 ticks per FO load; exact-helper timing and product validation remain
+required. All measurement VMs are closed and failed attempts are preserved.
+At measurement closure, shipping source and image remained OPT-048. Overall rocks turned is **58% (rough
+48–68%)**. No new commit or push is authorized.
 
 ## Completed measurement: OPT-047 remaining Keccak rotations
 
@@ -1080,10 +1102,10 @@ merely that one spike ran.
 | --- | --- | --- | --- |
 | 1. 8088 handshake margin | partially solved | seven-NIC matrix worst 11.2196 s; matched 3c503 13.7220 -> 11.2317 s; under-12 target observed | OPT-002 committed as `de9cf53` |
 | 2. 8088 dialogue loop | partially solved | OPT-034 retains the measured 373/376-tick response components; OPT-039 reaches 367/370 ticks, a further 1.61% / 1.60% saving | OPT-041 integrates validated-reset retirement: 512 -> 1 BIOS wait, 511 ticks / 28.066880 s saved in that failed-receive component; full live acceptance passes, with no whole-dialogue claim |
-| 3. 8088 offline proof | partially solved | OPT-022 FO: 415 -> 334 BIOS ticks; OPT-024 KeyGen: 417 -> 332 ticks; OPT-043/044 auth: 965 -> 864 -> 844 ticks; OPT-045/046 KeyGen: 332 -> 321 and full FO: 334 -> 323 ticks; OPT-047/048 KeyGen: 321 -> 291 and full FO: 323 -> 295 ticks | OPT-048 integrates and fully validates the carry-chain rotations, saving ten bytes per worker with unchanged RAM, sectors and phase reads; no whole-route gain is claimed |
+| 3. 8088 offline proof | partially solved | OPT-022 FO: 415 -> 334 BIOS ticks; OPT-024 KeyGen: 417 -> 332 ticks; OPT-043/044 auth: 965 -> 864 -> 844 ticks; OPT-045/046 KeyGen: 332 -> 321 and full FO: 334 -> 323 ticks; OPT-047/048 KeyGen: 321 -> 291 and full FO: 323 -> 295 ticks | OPT-048 integrates the carry-chain rotations, saving ten bytes per worker; OPT-050 adds the validated bounded FO load, saving 0.988657–1.043583 s per isolated load with unchanged worker times, RAM and sectors; no whole-route gain is claimed |
 | 4. Floppy capacity | backlog | 308/309 FAT sectors remain allocated; K uses 4,064 bytes but retains eight loaded sectors inside its fixed fifteen-sector file slot | OPT-032 recovers executable headroom only; no FAT-sector saving |
 | 5. 16 KiB memory/executable space | partially solved | OPT-032 recovers 77 K executable bytes, 4,096 -> 4,019; user arena/context remains 96/96 B and RAM/stack/load bounds are unchanged | The selected ROL7 and four-round multiplication changes leave 32 executable bytes in K; OPT-044 leaves 80 executable bytes free in the auth worker within its unchanged 13-sector slot; the larger ROL12 unroll remains unselected |
-| 6. Interactive floppy activity | partially solved | OPT-027 controlled responses reach 34 reads from 146 unsplit / 162 fragmented; same RAM/FAT allocation and outgoing-record count | Functional live acceptance retained through OPT-048; OPT-049 proposes measuring reconnect phase loading/restoration; no whole-turn floppy-free or elapsed-time claim |
+| 6. Interactive floppy activity | partially solved | OPT-027 controlled responses reach 34 reads from 146 unsplit / 162 fragmented; OPT-050 reduces each existing six-sector FO load from six BIOS requests to one and 23–24 to 5 ticks | OPT-049/050 measure and integrate the bounded FO loader, saving 0.988657–1.043583 s per isolated load with unchanged RAM/FAT and sector count; restoration and complete reconnect latency remain open |
 | 8. Conforming hybrid TLS on 8088 | backlog | ~45.75 s X25519 blocker | — |
 | 9. 8088 freshness/rotation | backlog | image refresh restores the exact leaf and bounded WE1/YE2 compatibility; general 8088 on-target freshness/rotation remains open | OPT-003 operational evidence and OPT-031 dual-issuer repair |
 | 10. Whole-system Pareto audit | partially solved | OPT-009/010 receiver/overlay bounds and OPT-011/012 codec work reconciled with OPT-013 cache reconstruction: 509 named preserved bytes, 414-B component, 8-B stack; existing loader schedule still exceeds 16 KiB | OPT-013 audit complete; broader audit remains open |
@@ -1198,6 +1220,12 @@ validates that candidate without counting the same avenue again. OPT-047's
 bounded carry-chain/byte-eight rotation comparison advances the estimate to
 **57% explored (rough 47–67%)**. Product integration does not count this avenue
 again. Wider Keccak, memory, freshness and conforming-8088 questions remain open.
+
+OPT-049 closes the bounded phase-I/O and implementation-feasibility questions,
+advancing investigation coverage to **58% (rough 48–68%)**. OPT-050 integrates
+and fully validates the selected six-sector FO loader without counting the
+same avenue twice. Restoration time, wider loading opportunities and the
+remaining proof, memory, freshness and conforming-8088 questions remain open.
 
 ## Selection policy
 
@@ -7637,3 +7665,214 @@ Product sources and all bound live harness inputs remain unchanged throughout
 acceptance. `product-docs.json`, the final preservation check and
 `integration/final-audit.json` bind this checkpoint. No commit or push;
 overall rocks turned remains **57% (rough 47–67%)**.
+
+### OPT-049 — Measure reconnect loading and restoration
+
+- Status: completed measurement in campaign chat `01a123db-7a12-7df1-9463-cea62a2afbc7`.
+- Wishes: 2, 3, 6 and 10.
+- Question: does the existing 8088 phase-read/restoration schedule contain a
+  measurable cost large enough to justify a bounded product follow-up?
+- Baseline: published OPT-048 at `a37bd5a`; exact runtime SHA-256
+  `0eccc010876a43c840303e1a2f1915f45d2ee37c244336d8e3346100b4b9f1e9`.
+  Complete KeyGen/full FO/auth workers take 291/295/844 BIOS ticks. The earlier
+  composed fixture requests 56 fresh / 42 resumed sectors, including its
+  unexecuted next-owner load; these counts are not disk durations.
+- Allowed surface: private fixtures and reports under
+  `build/optimization-campaign/OPT-049/`, plus this ledger. Keep shipping source,
+  image, schedule, RAM, trust and rejection checks unchanged during measurement.
+- Evidence: current source/object and loader bindings; exact phase requests;
+  guarded functional preflight; matched 4.77 MHz, exactly 16 KiB ROM BASIC
+  timing on read-only media; explicit distinction between isolated I/O,
+  restoration and complete live-route time; reviewed screens, host continuity,
+  owned-VM cleanup and preservation of prior evidence. Use no provider calls
+  or credentials for the isolated fixture and claim no emulator entropy credit.
+- Exit: a quantified implementation candidate with code/RAM/read tradeoffs,
+  or a supported negative result. Do not infer the unexplained live interval
+  by subtracting isolated worker timings. Carry the measurement into a justified
+  product checkpoint; no documentation-only commit.
+- Progress on entry: 57% rocks turned (rough 47–67%). No new commit or push is
+  authorized, and no other spike may mutate this checkout concurrently.
+
+#### OPT-049 result — measured I/O opportunity, bounded FO follow-up
+
+Matched original-speed 16 KiB ROM BASIC runs use the exact current resident
+loader and product sectors, no NIC/credential/provider access, and read-only
+media. Fresh 56-sector intervals total 223/221/224 ticks with the existing loader
+versus 81/80/83 with the private grouped reader, saving 7.744–7.799 s. Resumed
+42-sector intervals total 160/160/161 versus 55/56/55, saving 5.712–5.822 s.
+Phase order, byte contents and destinations are identical. BIOS calls fall
+56 -> 17 / 42 -> 13; sector counts do not fall. The initial corrected baseline
+run agrees. All phase checks, aggregate sums, reviewed screens, host continuity,
+media/config preservation and owned-VM cleanup pass; overlap never exceeds one.
+These are warm-motor isolated read-interval sums, excluding intervening worker
+execution, restoration and provider scheduling, not complete reconnect gains.
+
+The 98-byte general helper does not fit the shared resident tail's eight free
+bytes. The selected bounded follow-up is the FO phase: six sectors at LBA 137
+fit one track for the current 8/9/18-sector geometries. A 55-byte private helper
+fits the existing acquisition/resumption slots at 482/512 and 490/512 bytes.
+Its 630 isolated cases retain the live PIT sampler via the existing loader,
+handle track-boundary fallback, and propagate BIOS errors including partial
+writes. The general native prototype saves 18–19 ticks / 0.989–1.044 s at that
+load in six observations. The narrower helper still needs exact composed,
+abort/clearing, native timing and full product acceptance; it is not integrated.
+
+The current composition passes with 19,406,589 fresh / 9,608,532 resumed hooks.
+Outside KeyGen/candidate/FO/auth are 10,241 / 10,287 hooks, including lifecycle,
+copying, symmetric initialization and continuation work. This does not measure
+restoration time. Initial/deferred loads, the final unexecuted owner and later
+liveness remain outside that fixture. Do not derive a residual route cost by
+subtracting isolated timings from live wire gaps.
+
+The initial NASM bounds error, native logger failure and track-fixture report-key
+error are preserved separately. The rejected native run printed zero phase
+values despite nonzero sequence totals. The corrected logger preserves BP
+across BIOS output and passes an adversarial BP-clobber preflight. Accepted
+native attempts retain all raw evidence and require phase sums to match totals.
+`OPT-049/REPORT.md`, `comparison.json`, `fo-load-feasibility.json` and the final
+preservation audit bind this result. Product source/image remain `a37bd5a`.
+Overall rocks turned is **58% (rough 48–68%)**, for the newly measured I/O and
+bounded feasibility questions; no implemented gain or complete restoration
+attribution is counted. Continue with OPT-050; no documentation-only commit.
+
+### OPT-050 — Integrate bounded six-sector FO loading
+
+- Status: accepted product integration and full validation in campaign chat `01a123db-7a12-7df1-9463-cea62a2afbc7`,
+  continuing the measured OPT-049 result under the maintainer's `continue`.
+- Wishes: 3 and 6, with 2 and 10 for reconnect/resource accounting.
+- Question: can the two existing FO controllers load their six-sector worker
+  with one track-bounded BIOS request while preserving every sampler, failure,
+  clearing and RAM/phase contract and producing a measured product saving?
+- Baseline: published OPT-048 (`a37bd5a`), runtime
+  `0eccc010876a43c840303e1a2f1915f45d2ee37c244336d8e3346100b4b9f1e9`.
+  OPT-049 observes 23–24 versus 4–5 BIOS ticks for this load using a larger
+  private prototype. Its selected 55-byte feasibility helper passes 630 cases
+  and fits both one-sector controllers; it is not yet a product win.
+- Allowed source surface: the FO-controller source and a shared NASM include,
+  pack-builder binding of resident geometry addresses, the permanent product
+  pack/composition/failure gates, and affected product/campaign docs. Keep the
+  shared resident loader, NICs, worker arithmetic, phase slots, FAT allocation,
+  retained RAM and all trust decisions unchanged. Preserve existing sampling
+  via fallback while the PIT recorder remains live; preserve ordinary geometry
+  fallback and immediate failure/clearing on a bad or partial BIOS read.
+- Evidence: exact linked size/byte-range audit; real fresh/resumed composition;
+  linked-controller geometry, recorder, partial-read and complete abort/erasure
+  matrix; sensitivity checks; matched original-speed 16 KiB native timing of
+  the exact helper; canonical build/inspection/BASIC and all offline gates;
+  relevant read-only recovery, three-floor/seven-NIC live, native-tool,
+  reuse/reconnect, quiet-window, ownership, visual and preservation evidence.
+- Exit: a validated product checkpoint with a measured bounded I/O gain, or
+  restore product bytes and retain a negative result. Do not claim a whole-route
+  gain, weaken a test, omit partial-read cleanup, or commit measurement alone.
+- Entry: 58% rocks turned (rough 48–68%). The complete shipping tree is cloned
+  independently before rebuild. No new commit or push is authorized.
+
+#### OPT-050 local checkpoint and live launch
+
+The fresh canonical runtime exactly matches the measured candidate:
+`22466108e2ef9ad821f451961cae85b6e520a555f2b9b6ecf072a98ff62e5f20`.
+Build, inspection, BASIC, 21 HTTP/2 gates, 19 standalone guards, 50 tool-load
+failure cases and all current arithmetic/record/reset checks pass. Complete
+KeyGen/FO and eight serialized 286 timing payloads remain byte-identical.
+All three read-only recovery cases pass with all 15 screens actually reviewed.
+Preservation verifies 180,443 earlier evidence files and the independent
+8,853-file original shipping copy, unrelated changes, HEAD and empty index.
+
+The provider's credential-free compatibility preflight passes. The prepared
+nine-case live launch passed automatic execution review under the current
+continuation; runtime instruction files and synthetic arithmetic/native-tool
+payload are unchanged from the previously approved matrix. Its image, payload,
+local checkpoint and authorization basis are bound in OPT-050. The coordinator
+enforces at most three VMs and closes each when finished. At that checkpoint, live acceptance and
+final product documentation/audit were pending. No commit/push. Overall rocks
+turned remains **58% (rough 48–68%)**.
+
+#### OPT-050 accepted result
+
+The acquisition and resumption FO controllers now load their existing
+six-sector worker with one track-bounded BIOS request after the PIT recorder
+is capped or frozen. Live recording and track-boundary cases retain the
+resident loader; partial reads retain immediate abort and complete clearing.
+The two controllers grow by 55 bytes each to 482/512 and 490/512 bytes, with
+unchanged arithmetic workers, resident code, phase order, RAM and FAT allocation.
+
+Six matched original-speed 16 KiB BASIC observations reduce that load from
+23–24 to 5 BIOS ticks, saving 0.988657–1.043583 seconds per load. These are
+isolated warm-motor disk intervals, excluding worker execution, restoration and
+provider time; no complete reconnect speedup is claimed. Sector counts remain
+six while BIOS requests fall from six to one.
+
+Canonical build/inspection/BASIC, all 21 HTTP/2 gates and 19 standalone guards,
+1,260 linked-controller geometry/recorder/read-failure cases, both real FO
+compositions and 12 private fault checks pass. Both complete KeyGen/FO timing
+payloads and all eight serialized 286 payloads remain byte-identical. Nine
+reviewed live cases complete 27 turns and 36 TLS windows, maximum
+11.253368 seconds, with reuse, bounded reconnect and full ten-minute quiet
+intervals. Three read-only recovery-menu cases pass with all 15 screens
+reviewed. Every VM is closed; at most three were open.
+
+The 32 KiB native test returned the correct AX and code bytes in words. It
+failed the requested numeric format; reviewed functional completion is accepted
+separately, with the original automatic failure and saved screen retained.
+
+The runtime remains 293 sectors, FAT 308/309, K 4,064/4,096 bytes and response
+owner 455 bytes. Physical entropy characterization,
+broader provider-edge repetition and historical native-repeat attribution remain
+open. The runtime splash number is unchanged.
+
+| Case | Prompted turns | Maximum TLS window |
+| --- | ---: | ---: |
+| 286-512k | 5 | 8.594245 s |
+| 3c501-16k | 2 | 10.552385 s |
+| 3c503-16k-mda | 2 | 11.040547 s |
+| ne1k-16k | 2 | 11.219312 s |
+| ne2k8-16k | 5 | 11.189533 s |
+| ne2k8-32k | 5 | 11.188644 s |
+| novell-ne1k-16k | 2 | 11.027580 s |
+| wd8003e-16k | 2 | 11.253368 s |
+| wd8003eb-16k | 2 | 11.225848 s |
+
+All nine quiet intervals contain no owned client payload for the required 600 seconds; the shortest observed interval is 604.688142 seconds.
+
+Observer qualifications: ne2k8-32k: numeric-format-mismatch. See each original result, reviewed frame and manual-completion record.
+
+The two preflight setup errors (missing output directory and terminal-label
+lookup) remain preserved. The corrected checks retain all assertions. Exact
+helper timing, canonical images, read-only media, per-case visual/wire/ownership
+proofs and preservation are bound under `OPT-050/`. No prior evidence or
+unrelated change is discarded. `integration/final-audit.json` closes the result.
+This is a product checkpoint; no documentation-only commit is proposed.
+The maintainer has now authorized its coherent product commit and push.
+Overall rocks turned stays **58% (rough 48–68%)**.
+
+### OPT-051 — Measure remaining reconnect restoration time
+
+- Status: selected next measurement; not started. No VM or provider request is
+  launched as part of publishing OPT-050.
+- Wishes: 2, 3, 6 and 10.
+- Question: on the accepted product, what target elapsed time remains in
+  restoring the application owner and prompt after the offline proof, and
+  does that measured cost justify a bounded product follow-up?
+- Baseline: accepted OPT-050, runtime
+  `22466108e2ef9ad821f451961cae85b6e520a555f2b9b6ecf072a98ff62e5f20`.
+  The bounded six-sector FO load takes five BIOS ticks. OPT-049 measured other
+  isolated read intervals, but its composition stops before executing the final
+  owner load and does not establish restoration duration. The general grouped
+  reader does not fit the existing resident headroom.
+- Allowed surface: private fixtures and reports under
+  `build/optimization-campaign/OPT-051/`, plus this ledger. Keep shipping source,
+  phase slots, retained RAM, FAT allocation, trust and rejection rules unchanged
+  during measurement. Begin with credential-free local fixtures.
+- Evidence: bind the current emitted image and exact restoration entries;
+  execute the real loading/return path with stack, state and RAM guards; measure
+  original-speed 4.77 MHz, exactly 16 KiB ROM BASIC runs on read-only media.
+  Distinguish disk intervals, local restoration, proof workers and provider
+  scheduling. Do not infer a residual by subtracting independent component
+  timings from a live wire gap. Review saved screens, host continuity, ownership
+  and cleanup, preserving every attempt and the existing three-VM limit.
+- Exit: a quantified restoration cost and a justified implementation candidate
+  with explicit code/RAM/read tradeoffs, or a supported negative result. Carry
+  useful findings into the next validated product change; no measurement-only
+  commit and no whole-reconnect speedup claim from isolated timings.
+- Entry: **58% rocks turned (rough 48–68%)**. Selecting this question does not
+  count it as investigated or authorize another commit or push.

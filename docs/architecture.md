@@ -664,6 +664,16 @@ Both workers retain all 24 rounds, the complete FO comparison and rejection
 path, their existing phase slots and conventional-RAM scratch. Generic KeyGen
 consumers retain their original code.
 
+The acquisition and resumption FO controllers read the existing six-sector
+worker in one BIOS request when it fits within the current track and the
+existing-read PIT recorder is capped or frozen. Geometry comes from the
+resident filesystem state. A live recorder or a track boundary uses the
+unchanged one-sector loader. Any BIOS read failure, including a partial read,
+returns through the existing abort path and erases private state; it does not
+retry the grouped read. The helper stays inside each existing controller slot.
+The worker bytes, resident nucleus, phase order, conventional-RAM lifetimes and
+number of sectors read remain unchanged.
+
 The authentication phase carries immutable width-4 tables for P-256 G and
 the exact image-pinned leaf point. It copies them into the existing public-table
 scratch before strict DER and ECDSA verification. A separate offline generator

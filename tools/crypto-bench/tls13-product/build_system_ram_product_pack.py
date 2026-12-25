@@ -536,6 +536,12 @@ def build_dependent(
         )
 
     common = (f"SYSRAM_TCP_CLOSE_CACHED=0x{tcp_close:04x}",)
+    fo_geometry = (
+        "SYSRAM_FO_GEOMETRY_SPT="
+        f"0x{label_address(core_listing, 'fs_sectors_per_track', 0x1000):04x}",
+        "SYSRAM_FO_GEOMETRY_HEADS="
+        f"0x{label_address(core_listing, 'fs_heads', 0x1000):04x}",
+    )
     images["root"] = assemble(
         work,
         "root",
@@ -592,6 +598,7 @@ def build_dependent(
         (
             "SYSRAM_ACQUISITION_FO=1",
             *common,
+            *fo_geometry,
             f"SYSRAM_FO_KEY=0x{named['fo'].key:04x}",
             f"SYSRAM_LIFECYCLE_KEY=0x{named['lifecycle'].key:04x}",
             f"SYSRAM_AUTH_RETURN_KEY=0x{named['auth_return'].key:04x}",
@@ -608,6 +615,7 @@ def build_dependent(
         (
             "SYSRAM_RESUMPTION_FO=1",
             *common,
+            *fo_geometry,
             f"SYSRAM_FO_KEY=0x{named['fo'].key:04x}",
             f"SYSRAM_LIFECYCLE_KEY=0x{named['lifecycle'].key:04x}",
             f"SYSRAM_RES_SYM_KEY=0x{named['res_sym'].key:04x}",

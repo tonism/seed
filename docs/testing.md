@@ -198,6 +198,17 @@ forgery isolation, every phase-swap failure, outbound credit, response completio
 native effects, compaction/retry and far-context serialization. Keep maximum
 record and torn-read cases: short successful replies do not cover those lifetimes.
 
+The exact product-pack gate also executes both linked FO controllers through
+their disk-load and abort paths. Its 1,260 cases cover current and boundary
+geometries, live/capped/frozen recorder states, every one-sector fallback failure
+position, and partial BIOS writes. It checks read bounds, sampler activity,
+installed worker bytes, returned carry, caller stack, restored UI state and
+complete private-state erasure, while protecting resident/driver, config,
+arena, video and adapter state. Fresh and resumed composition exercise the real
+six-sector BIOS call. For loading changes, retain original-speed measurements
+of the exact helper and repeat the three-floor/seven-NIC live and recovery
+gates; isolated read intervals do not establish whole reconnect latency.
+
 The exact-pin authentication image includes immutable width-4 G and leaf-Q
 tables. The generator's default mode rejects stale table data; use `--write`
 only after reviewing an intentional pin update. The auth checker independently

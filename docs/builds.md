@@ -617,6 +617,38 @@ binds the product change and acceptance. Physical entropy characterization,
 broader provider-edge repetition and historical native-repeat attribution remain
 open. The runtime splash number is unchanged.
 
+The acquisition and resumption FO controllers now load their existing
+six-sector worker with one track-bounded BIOS request after the PIT recorder
+is capped or frozen. Live recording and track-boundary cases retain the
+resident loader; partial reads retain immediate abort and complete clearing.
+The two controllers grow by 55 bytes each to 482/512 and 490/512 bytes, with
+unchanged arithmetic workers, resident code, phase order, RAM and FAT allocation.
+
+Six matched original-speed 16 KiB BASIC observations reduce that load from
+23–24 to 5 BIOS ticks, saving 0.988657–1.043583 seconds per load. These are
+isolated warm-motor disk intervals, excluding worker execution, restoration and
+provider time; no complete reconnect speedup is claimed. Sector counts remain
+six while BIOS requests fall from six to one.
+
+Canonical build/inspection/BASIC, all 21 HTTP/2 gates and 19 standalone guards,
+1,260 linked-controller geometry/recorder/read-failure cases, both real FO
+compositions and 12 private fault checks pass. Both complete KeyGen/FO timing
+payloads and all eight serialized 286 payloads remain byte-identical. Nine
+reviewed live cases complete 27 turns and 36 TLS windows, maximum
+11.253368 seconds, with reuse, bounded reconnect and full ten-minute quiet
+intervals. Three read-only recovery-menu cases pass with all 15 screens
+reviewed. Every VM is closed; at most three were open.
+
+The 32 KiB native test returned the correct AX and code bytes in words. It
+failed the requested numeric format; reviewed functional completion is accepted
+separately, with the original automatic failure and saved screen retained.
+
+The runtime remains 293 sectors, FAT 308/309, K 4,064/4,096 bytes and response
+owner 455 bytes. The [bounded FO-loading integration record](optimization-campaign.md#opt-050--integrate-bounded-six-sector-fo-loading)
+binds the implementation and full result. Physical entropy characterization,
+broader provider-edge repetition and historical native-repeat attribution remain
+open. The runtime splash number is unchanged.
+
 ## Forward-looking ideas
 
 Not yet built. Completed untagged Build 12 items are no longer listed here;

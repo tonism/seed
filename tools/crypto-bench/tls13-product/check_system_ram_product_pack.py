@@ -27,7 +27,9 @@ from unicorn import (
     UC_HOOK_CODE,
     UC_HOOK_INSN,
     UC_HOOK_INTR,
+    UC_HOOK_MEM_READ,
     UC_HOOK_MEM_WRITE,
+    UC_MEM_WRITE,
     UC_MODE_16,
     Uc,
     UcError,
@@ -280,8 +282,11 @@ def near_return(machine: Uc, *, carry: bool = False) -> None:
     machine.reg_write(UC_X86_REG_IP, target)
 
 
-def install_io_rejection(machine: Uc) -> None:
+def install_io_rejection(machine: Uc, *, disk_read: Any | None = None) -> None:
     def reject_interrupt(_uc: Uc, number: int, _user: object) -> None:
+        if number == 0x13 and disk_read is not None:
+            disk_read(_uc)
+            return
         raise AssertionError(f"orchestration issued BIOS interrupt {number:#x}")
 
     def reject_in(_uc: Uc, port: int, size: int, _user: object) -> int:
@@ -1464,11 +1469,167 @@ def deadline_gate(
     }
 
 
+def fo_phase_load_gate(
+    images: dict[str, Any], named: dict[str, Any],
+    resident: bytes, geometry: tuple[int, int],
+) -> dict[str, Any]:
+    """Run both exact FO owners through real load/abort control flow."""
+    if len(resident) != 0x600 or named["fo"].sectors != 6:
+        raise AssertionError("FO loader binding changed")
+    spt_address, heads_address = geometry
+    if not all(0x1000 <= address < 0x1600 for address in geometry):
+        raise AssertionError("FO geometry escaped resident state")
+    payload = padded(images["fo"].data, 6)
+    first_lba = 11 + named["fo"].start
+    rows = []
+    for controller in ("acquisition_fo", "resumption_fo"):
+        image = images[controller]
+        if len(image.data) > 512:
+            raise AssertionError("FO load owner exceeds its existing slot")
+        bios_ip = BUILDER.label_address(image.listing, "sysram_fo_phase_bios_read", 0x0900) + 2
+        for spt, heads in ((8, 1), (9, 2), (18, 2), (7, 1), (6, 2)):
+            for sampler in (0, 1, 118, 119, 120, 0xA500):
+                bulk = sampler >= 120 and spt - first_lba % spt >= 6
+                count = 1 if bulk else 6
+                faults = [(None, 0)] + [(i, n) for i in range(count) for n in (0, 1, 3, 6)]
+                for fail_at, partial in faults:
+                    machine = Uc(UC_ARCH_X86, UC_MODE_16)
+                    machine.mem_map(0, RAM_BYTES)
+                    machine.mem_write(0, bytes(RAM_BYTES))
+                    for start, end in ((0x0500, 0x0600), (0x0700, 0x0F60), (0x1800, 0x3B9C)):
+                        machine.mem_write(start, deterministic(b"FO load private" + struct.pack("<H", start), end-start))
+                    machine.mem_write(0x1000, resident)
+                    machine.mem_write(spt_address, bytes([spt]))
+                    machine.mem_write(heads_address, bytes([heads]))
+                    machine.mem_write(0x15E5, bytes(2))  # Published no-cache 16 KiB route.
+                    machine.mem_write(0x0900, padded(image.data, 1))
+                    machine.mem_write(0x0F60, images["abort"].data)
+                    machine.mem_write(0x05FE, struct.pack("<H", sampler))
+                    handoff = bytearray(deterministic(b"FO load handoff", 0x100))
+                    handoff[10] = 1
+                    handoff[0xC4] = 0x7F
+                    machine.mem_write(0x0600, bytes(handoff))
+                    guards = install_machine_guards(machine)
+                    guards.pop("root return frame")
+                    guards["resident/driver"] = (0x1000, bytes(machine.mem_read(0x1000, 0x800)))
+                    saved_state = deterministic(b"FO load restored UI", RUNTIME_STATE_END-RUNTIME_STATE_START)
+                    root_sp = STACK_TOP - 2
+                    machine.mem_write(ROOT_FRAME_START, struct.pack("<3H", root_sp, (~root_sp)&0xFFFF, 0xA55A))
+                    machine.mem_write(ROOT_FRAME_STATE, saved_state)
+                    machine.mem_write(ROOT_FRAME_PROMPT_MARKER, b"\x93")
+                    machine.mem_write(root_sp, struct.pack("<H", RETURN))
+                    for reg in (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS):
+                        machine.reg_write(reg, 0)
+                    machine.reg_write(UC_X86_REG_SP, 0x3F80)
+                    machine.reg_write(UC_X86_REG_EFLAGS, 2 | (1 << 10))
+                    observed = {"runner": False, "returned": False, "reads": [], "pit": 0}
+                    erased: set[int] = set()
+
+                    def instruction(uc, pc, size, _):
+                        if pc == 0x0500:
+                            observed["runner"] = True
+                            uc.emu_stop()
+                        elif pc == RETURN:
+                            observed["returned"] = True
+                            uc.emu_stop()
+                        elif pc in erased:
+                            raise AssertionError("FO load failure executed erased owner code")
+                        if pc + size > 0x4000:
+                            raise AssertionError("FO loader executed above 16 KiB")
+
+                    def disk_read(uc, number, _):
+                        if number != 0x13:
+                            raise AssertionError("FO loading issued a non-disk BIOS call")
+                        ax = uc.reg_read(UC_X86_REG_AX)
+                        cx = uc.reg_read(UC_X86_REG_CX)
+                        dx = uc.reg_read(UC_X86_REG_DX)
+                        n, sector, cylinder, head = ax & 255, cx & 255, cx >> 8, dx >> 8
+                        lba = (cylinder * heads + head) * spt + sector - 1
+                        dest = uc.reg_read(UC_X86_REG_ES)*16 + uc.reg_read(UC_X86_REG_BX)
+                        expected_lba = first_lba + (0 if bulk else len(observed["reads"]))
+                        if (ax >> 8 != 2 or n != (6 if bulk else 1) or dx & 255 != 1
+                                or head >= heads or not 1 <= sector <= spt or sector-1+n > spt
+                                or lba != expected_lba or dest != 0x1800 + (lba-first_lba)*512
+                                or dest+n*512 > 0x2400):
+                            raise AssertionError("FO BIOS read escaped its exact phase/track")
+                        if bulk and uc.reg_read(UC_X86_REG_IP) != bios_ip:
+                            raise AssertionError("FO bulk read came from another instruction")
+                        failed = len(observed["reads"]) == fail_at
+                        written = min(partial, n) if failed else n
+                        if written:
+                            offset = (lba-first_lba)*512
+                            uc.mem_write(dest, payload[offset:offset+written*512])
+                            invalidate_code(uc, dest, dest+written*512)
+                        observed["reads"].append((lba, n, failed))
+                        uc.reg_write(UC_X86_REG_AX, 0x2000 if failed else n)
+                        set_carry(uc, failed)
+
+                    def pit_in(_uc, port, size, _):
+                        if port != 0x40 or size != 1:
+                            raise AssertionError("FO fallback read an unexpected port")
+                        observed["pit"] += 1
+                        return 0x37
+
+                    def pit_out(_uc, port, size, value, _):
+                        if (port, size, value) != (0x43, 1, 0):
+                            raise AssertionError("FO fallback wrote an unexpected port")
+
+                    def memory(_uc, access, address, size, value, _):
+                        if address + size > 0x4000:
+                            raise AssertionError("FO load/cleanup accessed above 16 KiB")
+                        if access == UC_MEM_WRITE and value == 0 and 0x0900 <= address < 0x0B00:
+                            erased.update(range(address, address+size))
+
+                    machine.hook_add(UC_HOOK_CODE, instruction)
+                    machine.hook_add(UC_HOOK_INTR, disk_read)
+                    machine.hook_add(UC_HOOK_INSN, pit_in, None, 1, 0, UC_X86_INS_IN)
+                    machine.hook_add(UC_HOOK_INSN, pit_out, None, 1, 0, UC_X86_INS_OUT)
+                    machine.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, memory)
+                    machine.emu_start(0x0900, 0, count=100_000)
+                    failed = fail_at is not None
+                    expected_reads = fail_at+1 if failed else count
+                    expected_pit = min((fail_at if failed else count), 120-sampler) if sampler < 120 else 0
+                    if len(observed["reads"]) != expected_reads or observed["pit"] != expected_pit:
+                        raise AssertionError("FO load read/sampler schedule changed")
+                    if failed:
+                        if not observed["returned"] or observed["runner"] or machine.reg_read(UC_X86_REG_SP) != STACK_TOP:
+                            raise AssertionError("failed FO load did not return through cleanup")
+                        if not machine.reg_read(UC_X86_REG_EFLAGS) & 1:
+                            raise AssertionError("failed FO load lost carry")
+                        if bytes(machine.mem_read(RUNTIME_STATE_START, len(saved_state))) != saved_state:
+                            raise AssertionError("failed FO load lost restored UI state")
+                        if machine.mem_read(DPI_PROMPT_MARKER_ROW, 1) != b"\x93":
+                            raise AssertionError("failed FO load lost prompt marker")
+                        for start, end in ((0x0500, 0x0600), (0x0700, DPI_PROMPT_MARKER_ROW),
+                                           (DPI_PROMPT_MARKER_ROW+1, RUNTIME_STATE_START),
+                                           (0x1800, 0x3B9C), (ROOT_FRAME_START, ROOT_FRAME_END)):
+                            if any(machine.mem_read(start, end-start)):
+                                raise AssertionError("failed FO load retained private state")
+                        handoff[0xC4] = 0
+                    else:
+                        if not observed["runner"] or observed["returned"] or machine.reg_read(UC_X86_REG_SP) != 0x3F80:
+                            raise AssertionError("successful FO load did not reach its runner")
+                        if bytes(machine.mem_read(0x1800, len(payload))) != payload:
+                            raise AssertionError("FO loader installed wrong bytes")
+                        if struct.unpack("<H", machine.mem_read(0x05FE, 2))[0] != sampler+expected_pit:
+                            raise AssertionError("FO loader changed recorder lifetime")
+                    if bytes(machine.mem_read(0x0600, 0x100)) != bytes(handoff):
+                        raise AssertionError("FO load/cleanup changed unrelated handoff bytes")
+                    assert_machine_guards(machine, guards)
+                    rows.append((controller, spt, heads, sampler, fail_at, partial, len(observed["reads"]), observed["pit"]))
+    return {"passed": True, "cases": len(rows), "rows": rows,
+            "exact_controller_sizes": {n: len(images[n].data) for n in ("acquisition_fo", "resumption_fo")},
+            "geometry_fallback": True, "live_sampler_preserved": True,
+            "partial_read_abort_zeroization": True, "zeroized_owner_never_executed": True,
+            "resident_config_arena_video_adapter_unchanged": True}
+
+
 def fo_composition_gate(
     images: dict[str, Any],
     named: dict[str, Any],
     *,
     resumed: bool,
+    geometry: tuple[int, int] = (0x138F, 0x1390),
 ) -> dict[str, Any]:
     """Execute one real offline chain through full FO validation.
 
@@ -1539,9 +1700,11 @@ def fo_composition_gate(
     write_application_state(machine, state)
     machine.mem_write(0x0F60, images["abort"].data)
     low_runtime_guard = deterministic(f"{prefix} low runtime guard".encode(), 0x100)
+    low_runtime_guard = low_runtime_guard[:10] + b"\x01" + low_runtime_guard[11:]
     machine.mem_write(0x0600, low_runtime_guard)
+    machine.mem_write(geometry[0], b"\x08")
+    machine.mem_write(geometry[1], b"\x01")
     guards = install_machine_guards(machine)
-    install_io_rejection(machine)
 
     server_read_entry = (
         struct.unpack_from("<19H", images["acq_sym"].data, 32)[17]
@@ -1634,6 +1797,33 @@ def fo_composition_gate(
         invalidate_code(uc, destination, destination + len(payload))
         near_return(uc)
 
+    bios_reads = []
+    bios_ip = BUILDER.label_address(
+        images[controller_name].listing, "sysram_fo_phase_bios_read", 0x0900
+    ) + 2
+
+    def load_fo_track(uc: Uc) -> None:
+        ax = uc.reg_read(UC_X86_REG_AX)
+        cx = uc.reg_read(UC_X86_REG_CX)
+        dx = uc.reg_read(UC_X86_REG_DX)
+        destination = uc.reg_read(UC_X86_REG_ES)*16 + uc.reg_read(UC_X86_REG_BX)
+        lba = (cx >> 8)*8 + (cx & 255) - 1
+        if (ax != 0x0206 or dx != 1 or destination != 0x1800
+                or lba != named["fo"].start + 11 or (cx & 255) + 5 > 8
+                or uc.reg_read(UC_X86_REG_IP) != bios_ip or bios_reads):
+            raise AssertionError("composed FO issued an unexpected BIOS read")
+        if struct.unpack("<H", uc.mem_read(0x05FE, 2))[0] < 120:
+            raise AssertionError("composed FO bypassed the live PIT recorder")
+        payload = padded(images["fo"].data, named["fo"].sectors)
+        uc.mem_write(destination, payload)
+        invalidate_code(uc, destination, destination + len(payload))
+        loads.append((named["fo"].key, destination))
+        bios_reads.append((lba, 6, destination))
+        uc.reg_write(UC_X86_REG_AX, 6)
+        set_carry(uc, False)
+
+    install_io_rejection(machine, disk_read=load_fo_track)
+
     sym_hook: int | None = None
 
     def finish_server_read(
@@ -1710,6 +1900,8 @@ def fo_composition_gate(
             f"aborted={aborted}, ip={ip:#06x}, loads={loads}, reads={len(reads)}, "
             f"capsule={capsule_state}"
         )
+    if len(bios_reads) != 1:
+        raise AssertionError("composed FO did not exercise its bounded BIOS read")
     if loads != expected_loads:
         raise AssertionError(f"{prefix} FO phase sequence changed: {loads}")
     if reads != FO.expected_stream_log():
@@ -1765,6 +1957,8 @@ def fo_composition_gate(
         "runner": f"{runner_origin:#06x}..{runner_origin + len(runner):#06x}",
         "workspace": "0x0700..0x0fd0",
         "public_reads": len(reads),
+        "fo_bios_phase_reads": bios_reads,
+        "bios_or_port_io_outside_phase_loading": False,
         "real_keygen_candidate_and_full_fo": True,
         "exact_leaf_authentication_and_restore": not resumed,
         "low_abort_restored": True,
@@ -3029,6 +3223,8 @@ def main() -> int:
             args.pack.resolve(),
             args.report.resolve(),
         )
+        geometry = tuple(BUILDER.label_address(args.product_listing.resolve(), name, 0x1000)
+                         for name in ("fs_sectors_per_track", "fs_heads"))
         result = {
             "schema": "seed-tls13-system-ram-product-integration-v1",
             "pack_sha256": report["pack"]["sha256"],
@@ -3036,6 +3232,9 @@ def main() -> int:
             "keccak_rotations": keccak_rotation_gate(images),
             "root_state": root_state_gate(images),
             "high_auth_abort": high_auth_abort_gate(images, named),
+            "fo_phase_loading": fo_phase_load_gate(
+                images, named, args.product_core.read_bytes()[:0x600], geometry
+            ),
             "preconnect": {
                 "resumption": resumed_hello_preconnect_gate(images, named),
             },
@@ -3049,10 +3248,10 @@ def main() -> int:
             },
             "offline_fo_composition": {
                 "acquisition": fo_composition_gate(
-                    images, named, resumed=False
+                    images, named, resumed=False, geometry=geometry
                 ),
                 "resumption": fo_composition_gate(
-                    images, named, resumed=True
+                    images, named, resumed=True, geometry=geometry
                 ),
             },
             "lifecycle": lifecycle_gate(
@@ -3064,7 +3263,7 @@ def main() -> int:
                 "display_ram": False,
                 "adapter_ram": False,
                 "config_or_arena": False,
-                "bios_or_port_io_in_offline_orchestration": False,
+                "bios_or_port_io_outside_phase_loading": False,
                 "silent_monotonic_bda_ticket_age": True,
             },
         }

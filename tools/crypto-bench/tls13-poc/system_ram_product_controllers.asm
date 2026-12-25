@@ -4,6 +4,8 @@
 ; this file are intentionally outside the provider deadline unless a comment
 ; explicitly identifies the bounded track-batched transition.
 
+%include "system_ram_fo_phase_loader.inc"
+
 bits 16
 cpu 8086
 
@@ -359,7 +361,7 @@ sysram_acquisition_fo:
     rep movsb
     mov ax, SYSRAM_FO_KEY
     mov bx, 0x1800
-    call resident_load_phase
+    call sysram_load_fo_phase
     jc low_abort
     jmp 0x0500
 
@@ -374,6 +376,8 @@ acq_stage2_image_end:
 acq_low_abort_image:
     incbin SYSRAM_LOW_ABORT_PATH
 acq_low_abort_image_end:
+
+    sysram_emit_fo_phase_loader
 
 sysram_acquisition_fo_end:
 
@@ -433,7 +437,7 @@ sysram_resumption_fo:
     rep movsb
     mov ax, SYSRAM_FO_KEY
     mov bx, 0x1800
-    call resident_load_phase
+    call sysram_load_fo_phase
     jc low_abort
     jmp 0x0500
 
@@ -448,6 +452,8 @@ resume_stage2_image_end:
 resume_low_abort_image:
     incbin SYSRAM_LOW_ABORT_PATH
 resume_low_abort_image_end:
+
+    sysram_emit_fo_phase_loader
 
 sysram_resumption_fo_end:
 
